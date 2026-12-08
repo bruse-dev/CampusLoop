@@ -1,0 +1,6 @@
+campusloop.db
+__pycache__/
+*.pyc
+.venv/
+warmup/
+AGENTS.md
