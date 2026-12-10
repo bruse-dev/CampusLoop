@@ -4,6 +4,9 @@
 
 from html import escape
 
+from app.listings.service import CATEGORY_NAMES
+from app.listings.service import CONDITION_NAMES
+
 CATEGORY_ICONS = {
     "Electronics": "🔌", "Lab": "🧪", "Drawing": "📐", "Clothing": "👕",
     "Room": "🛏️", "Events": "🎭", "Other": "📦",
@@ -81,3 +84,17 @@ def build_type_options(listing):
     if mode == "both":
         return '<option value="buy">Buy</option><option value="rent">Rent</option>'
     return ""
+
+
+def build_category_options():
+    options = ""
+    for name in CATEGORY_NAMES:
+        options = options + '<option value="' + name + '">' + name + '</option>'
+    return options
+
+
+def build_condition_options():
+    options = ""
+    for name in CONDITION_NAMES:
+        options = options + '<option value="' + name + '">' + name + '</option>'
+    return options

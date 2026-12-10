@@ -6,9 +6,12 @@ from html import escape
 
 from flask import flash
 from flask import redirect
+from flask import request
 
 from app.auth.service import get_current_user
 from app.auth.service import get_login_url
+from app.listings.cards import build_category_options
+from app.listings.cards import build_condition_options
 from app.listings.cards import build_listing_cards
 from app.listings.cards import build_mode_text
 from app.listings.cards import build_negotiable_badge
@@ -16,6 +19,8 @@ from app.listings.cards import build_price_text
 from app.listings.cards import build_type_options
 from app.listings.cards import format_datetime
 from app.listings.cards import get_icon_for_category
+from app.listings.service import check_listing_form
+from app.listings.service import create_listing
 from app.listings.service import get_discover_listings
 from app.listings.service import get_listing
 from app.web.render import render
@@ -69,3 +74,26 @@ def register_routes(app):
             available_to=format_datetime(listing["available_to"]),
             interest_section=build_interest_section(listing, user),
         )
+
+    @app.get("/listings/new")
+    def new_listing():
+        user = get_current_user()
+        if user is None:
+            return redirect("/profiles")
+        return render(
+            "listing_form",
+            category_options=build_category_options(),
+            condition_options=build_condition_options(),
+        )
+
+    @app.post("/listings/create")
+    def create_listing_page():
+        user = get_current_user()
+        if user is None:
+            return redirect("/profiles")
+        error = check_listing_form(request.form)
+        if error != "":
+            flash(error)
+            return redirect("/listings/new")
+        create_listing(request.form, user)
+        return redirect("/my-listings")

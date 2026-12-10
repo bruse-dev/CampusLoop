@@ -29,6 +29,20 @@ def get_listing_by_id(listing_id):
     return row
 
 
+def insert_listing(owner_id, title, description, category, mode, price, rent_per_day, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at):
+    connection = get_connection()
+    cursor = connection.cursor()
+    # A new listing always starts as available.
+    cursor.execute(
+        "INSERT INTO listings (owner_id, title, description, category, mode, price, rent_per_day, deposit_amount_recorded, condition, pickup_area, negotiable, available_from, available_to, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?)",
+        (owner_id, title, description, category, mode, price, rent_per_day, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at),
+    )
+    connection.commit()
+    new_id = cursor.lastrowid
+    connection.close()
+    return new_id
+
+
 def update_listing_status(listing_id, new_status):
     connection = get_connection()
     cursor = connection.cursor()
