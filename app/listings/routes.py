@@ -2,14 +2,31 @@
 # Listing routes (discover and related listing pages).
 # Called by: app/__init__.py register_routes
 
+from html import escape
+
 from flask import flash
 from flask import redirect
 
 from app.auth.service import get_current_user
 from app.auth.service import get_login_url
 from app.listings.cards import build_listing_cards
+from app.listings.cards import build_mode_text
+from app.listings.cards import build_negotiable_badge
+from app.listings.cards import build_price_text
+from app.listings.cards import build_type_options
+from app.listings.cards import format_datetime
+from app.listings.cards import get_icon_for_category
 from app.listings.service import get_discover_listings
+from app.listings.service import get_listing
 from app.web.render import render
+
+
+def build_interest_section(listing, user):
+    if listing["status"] != "available":
+        return '<p class="empty-message">This item is not available right now.</p>'
+    if listing["owner_id"] == user["id"]:
+        return '<p class="empty-message">This is your own listing.</p>'
+    return render("interest_form", listing_id=listing["id"], type_options=build_type_options(listing))
 
 
 def register_routes(app):
@@ -24,3 +41,31 @@ def register_routes(app):
         if cards == "":
             cards = '<p class="empty-message">No listings yet.</p>'
         return render("discover", search_text="", listing_cards=cards)
+
+    @app.get("/listings/<int:listing_id>")
+    def listing_detail(listing_id):
+        user = get_current_user()
+        if user is None:
+            return redirect("/profiles")
+        listing = get_listing(listing_id)
+        if listing is None:
+            flash("Listing not found.")
+            return redirect("/discover")
+        return render(
+            "listing_detail",
+            listing_icon=get_icon_for_category(listing["category"]),
+            listing_title=escape(listing["title"]),
+            listing_negotiable_badge=build_negotiable_badge(listing),
+            listing_status=listing["status"],
+            listing_description=escape(listing["description"]),
+            listing_category=escape(listing["category"]),
+            listing_mode_text=build_mode_text(listing),
+            listing_price_text=build_price_text(listing),
+            listing_deposit=str(listing["deposit_amount_recorded"]),
+            listing_condition=escape(listing["condition"]),
+            listing_pickup_area=escape(listing["pickup_area"]),
+            owner_name=escape(listing["owner_name"]),
+            available_from=format_datetime(listing["available_from"]),
+            available_to=format_datetime(listing["available_to"]),
+            interest_section=build_interest_section(listing, user),
+        )

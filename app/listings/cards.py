@@ -4,15 +4,9 @@
 
 from html import escape
 
-
 CATEGORY_ICONS = {
-    "Electronics": "🔌",
-    "Lab": "🧪",
-    "Drawing": "📐",
-    "Clothing": "👕",
-    "Room": "🛏️",
-    "Events": "🎭",
-    "Other": "📦",
+    "Electronics": "🔌", "Lab": "🧪", "Drawing": "📐", "Clothing": "👕",
+    "Room": "🛏️", "Events": "🎭", "Other": "📦",
 }
 
 
@@ -64,17 +58,26 @@ def build_listing_cards(listings):
         condition = escape(listing["condition"])
         mode_text = build_mode_text(listing)
         price_text = build_price_text(listing)
-        negotiable_badge = build_negotiable_badge(listing)
         status = escape(listing["status"])
-        listing_id = listing["id"]
-        card = '<a class="card" href="/listings/' + str(listing_id) + '">'
+        card = '<a class="card" href="/listings/' + str(listing["id"]) + '">'
         card = card + '<div class="card-icon">' + icon + '</div>'
         card = card + '<h3 class="card-title">' + title + '</h3>'
         card = card + '<p class="card-meta">' + condition + " · " + mode_text + " · " + price_text + '</p>'
-        card = card + negotiable_badge
+        card = card + build_negotiable_badge(listing)
         card = card + '<span class="badge badge-status">' + status + '</span>'
         card = card + '</a>'
         cards_html = cards_html + card
     if cards_html == "":
         return ""
     return cards_html
+
+
+def build_type_options(listing):
+    mode = listing["mode"]
+    if mode == "sell":
+        return '<option value="buy">Buy</option>'
+    if mode == "rent":
+        return '<option value="rent">Rent</option>'
+    if mode == "both":
+        return '<option value="buy">Buy</option><option value="rent">Rent</option>'
+    return ""
