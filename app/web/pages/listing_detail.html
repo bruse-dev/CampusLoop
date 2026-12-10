@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CampusLoop: Listing</title>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/cards.css">
+<link rel="stylesheet" href="/static/css/forms.css">
+</head>
+<body>
+{{header}}
+<main class="page">
+<div class="detail-box">
+  <div class="card-icon">{{listing_icon}}</div>
+  <h1>{{listing_title}}</h1>
+  <p>{{listing_negotiable_badge}}<span class="badge badge-status">{{listing_status}}</span></p>
+  <p>{{listing_description}}</p>
+  <p><b>Category:</b> {{listing_category}}</p>
+  <p><b>Type:</b> {{listing_mode_text}}</p>
+  <p><b>Price:</b> {{listing_price_text}}</p>
+  <p><b>Deposit (information only):</b> ₹{{listing_deposit}}</p>
+  <p><b>Condition:</b> {{listing_condition}}</p>
+  <p><b>Pickup area:</b> {{listing_pickup_area}}</p>
+  <p><b>Owner:</b> {{owner_name}}</p>
+  <p><b>Available:</b> {{available_from}} to {{available_to}}</p>
+</div>
+<div class="detail-box">
+  <h2>Interested?</h2>
+  {{interest_section}}
+</div>
+<p><a href="/discover">Back to Discover</a></p>
+</main>
+</body>
+</html>
