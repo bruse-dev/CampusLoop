@@ -41,12 +41,15 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect(get_login_url())
-        search_text = ""
+        search_text = request.args.get("search", "").strip()
         listings = get_discover_listings(user["college_id"], search_text)
         cards = build_listing_cards(listings)
         if cards == "":
-            cards = '<p class="empty-message">No listings yet.</p>'
-        return render("discover", search_text="", listing_cards=cards)
+            if search_text != "":
+                cards = '<p class="empty-message">No listings match your search.</p>'
+            else:
+                cards = '<p class="empty-message">No listings yet.</p>'
+        return render("discover", search_text=escape(search_text), listing_cards=cards)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
