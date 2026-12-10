@@ -21,7 +21,7 @@ def run_seed():
     add_listings(connection)
     connection.commit()
     connection.close()
-    print('Seeded: 3 colleges, 5 users, 6 listings')
+    print('Seeded: 3 colleges, 6 users, 6 listings')
 
 
 if __name__ == '__main__':
