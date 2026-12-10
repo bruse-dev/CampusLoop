@@ -1,0 +1,6 @@
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #d9dde3; }
+.nav-brand { font-weight: bold; font-size: 20px; color: #1f2933; }
+.nav-user { margin-left: auto; color: #6b7280; }
+.page { max-width: 900px; margin: 0 auto; padding: 24px; }
+.detail-box { background: #ffffff; border: 1px solid #d9dde3; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+.footer { text-align: center; color: #6b7280; padding: 24px; }

@@ -1,0 +1,11 @@
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card { display: block; background: #ffffff; border: 1px solid #d9dde3; border-radius: 8px; padding: 16px; color: #1f2933; }
+.card:hover { border-color: #2563eb; text-decoration: none; }
+.card-icon { font-size: 40px; }
+.card-title { margin: 8px 0 4px 0; }
+.card-meta { margin: 0 0 8px 0; color: #6b7280; font-size: 14px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-right: 6px; }
+.badge-negotiable { background: #dcfce7; color: #15803d; }
+.badge-status { background: #e5e7eb; color: #374151; }
+.record-box { background: #ffffff; border: 1px solid #d9dde3; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.record-heading { margin: 0 0 6px 0; }
