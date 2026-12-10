@@ -20,7 +20,6 @@ def insert_record(listing_id, owner_id, recipient_id, record_type, agreed_price,
     connection.close()
     return new_id
 
-
 def get_records_for_owner(owner_id):
     connection = get_connection()
     rows = connection.execute(
@@ -30,7 +29,6 @@ def get_records_for_owner(owner_id):
     connection.close()
     return rows
 
-
 def get_records_for_recipient(recipient_id):
     connection = get_connection()
     rows = connection.execute(
@@ -39,3 +37,39 @@ def get_records_for_recipient(recipient_id):
     ).fetchall()
     connection.close()
     return rows
+
+def get_record_by_id(record_id):
+    connection = get_connection()
+    row = connection.execute(
+        SELECT_RECORDS + 'WHERE transaction_records.id = ?',
+        (record_id,),
+    ).fetchone()
+    connection.close()
+    return row
+
+def update_record_status(record_id, new_status):
+    connection = get_connection()
+    connection.execute(
+        'UPDATE transaction_records SET status = ? WHERE id = ?',
+        (new_status, record_id),
+    )
+    connection.commit()
+    connection.close()
+
+def set_owner_confirmed(record_id, time_text):
+    connection = get_connection()
+    connection.execute(
+        'UPDATE transaction_records SET owner_confirmed_at = ? WHERE id = ?',
+        (time_text, record_id),
+    )
+    connection.commit()
+    connection.close()
+
+def set_recipient_confirmed(record_id, time_text):
+    connection = get_connection()
+    connection.execute(
+        'UPDATE transaction_records SET recipient_confirmed_at = ? WHERE id = ?',
+        (time_text, record_id),
+    )
+    connection.commit()
+    connection.close()

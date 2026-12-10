@@ -5,6 +5,26 @@
 from html import escape
 
 
+def build_action_buttons(record, viewer_id):
+    record_id = str(record['id'])
+    if record['status'] == 'interested' and viewer_id == record['owner_id']:
+        return '<form method="post" action="/records/' + record_id + '/handed-over" class="inlineform"><button class="button" type="submit">Mark as handed over</button> </form>'
+    if record['status'] == 'interested' and viewer_id == record['recipient_id']:
+        return '<p class="emptymessage">Waiting for the owner to hand over.</p>'
+    if record['status'] == 'handed_over':
+        already_confirmed = False
+        if viewer_id == record['owner_id'] and record['owner_confirmed_at'] != '':
+            already_confirmed = True
+        if viewer_id == record['recipient_id'] and record['recipient_confirmed_at'] != '':
+            already_confirmed = True
+        if already_confirmed:
+            return '<p class="empty-message">Waiting for the other side to confirm.</p>'
+        return '<form method="post" action="/records/' + record_id + '/confirm" class="inline-form"><button class="button" type="submit">Confirm completion</button></form>'
+    if record['status'] == 'completed':
+        return '<p class="empty-message">Completed.</p>'
+    return ''
+
+
 def build_record_boxes(records, viewer_id):
     html = ''
     for record in records:
@@ -26,5 +46,6 @@ def build_record_boxes(records, viewer_id):
         html = html + '<p>Owner: ' + escape(record['owner_name']) + ' (' + escape(record['owner_email']) + ') · Recipient: ' + escape(record['recipient_name']) + ' (' + escape(record['recipient_email']) + ')</p>'
         html = html + rent_line
         html = html + '<p>Owner confirmed: ' + owner_confirmed + ' · Recipient confirmed: ' + recipient_confirmed + '</p>'
+        html = html + build_action_buttons(record, viewer_id)
         html = html + '</div>'
     return html

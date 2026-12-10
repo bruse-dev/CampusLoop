@@ -5,9 +5,10 @@
 from datetime import datetime
 
 from app.listings.service import change_listing_status, get_listing
-from app.transactions.repository import (get_records_for_owner,
-                                         get_records_for_recipient,
-                                         insert_record)
+from app.transactions.repository import (get_record_by_id, get_records_for_owner,
+                                         get_records_for_recipient, insert_record,
+                                         set_owner_confirmed, set_recipient_confirmed,
+                                         update_record_status)
 
 
 def express_interest(listing_id, recipient, form):
@@ -59,3 +60,39 @@ def get_my_records(user_id):
         'owner_records': get_records_for_owner(user_id),
         'recipient_records': get_records_for_recipient(user_id),
     }
+
+
+def mark_handed_over(record_id, user):
+    record = get_record_by_id(record_id)
+    if record is None:
+        return 'Record not found.'
+    if record['owner_id'] != user['id']:
+        return 'Only the owner can mark an item as handed over.'
+    if record['status'] != 'interested':
+        return 'This record is not waiting for handover.'
+    update_record_status(record_id, 'handed_over')
+    return ''
+
+
+def confirm_completion(record_id, user):
+    record = get_record_by_id(record_id)
+    if record is None:
+        return 'Record not found.'
+    if record['status'] != 'handed_over':
+        return 'Handover must happen before confirming.'
+    now = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+    if user['id'] == record['owner_id']:
+        if record['owner_confirmed_at'] != '':
+            return 'You already confirmed.'
+        set_owner_confirmed(record_id, now)
+    elif user['id'] == record['recipient_id']:
+        if record['recipient_confirmed_at'] != '':
+            return 'You already confirmed.'
+        set_recipient_confirmed(record_id, now)
+    else:
+        return 'You are not part of this record.'
+    record = get_record_by_id(record_id)
+    if record['owner_confirmed_at'] != '' and record['recipient_confirmed_at'] != '':
+        update_record_status(record_id, 'completed')
+        change_listing_status(record['listing_id'], 'completed')
+    return ''
