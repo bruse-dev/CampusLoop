@@ -5,6 +5,7 @@
 from datetime import datetime
 
 from app.listings.repository import get_listing_by_id
+from app.listings.repository import get_listings_by_owner
 from app.listings.repository import get_listings_for_college
 from app.listings.repository import insert_listing
 from app.listings.repository import update_listing_status
@@ -19,6 +20,10 @@ def get_discover_listings(college_id, search_text):
 
 def get_listing(listing_id):
     return get_listing_by_id(listing_id)
+
+
+def get_my_listings(owner_id):
+    return get_listings_by_owner(owner_id)
 
 
 def change_listing_status(listing_id, new_status):

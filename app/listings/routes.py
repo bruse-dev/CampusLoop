@@ -23,6 +23,7 @@ from app.listings.service import check_listing_form
 from app.listings.service import create_listing
 from app.listings.service import get_discover_listings
 from app.listings.service import get_listing
+from app.listings.service import get_my_listings
 from app.web.render import render
 
 
@@ -97,3 +98,34 @@ def register_routes(app):
             return redirect("/listings/new")
         create_listing(request.form, user)
         return redirect("/my-listings")
+
+    @app.get("/my-listings")
+    def my_listings():
+        user = get_current_user()
+        if user is None:
+            return redirect("/profiles")
+        active = []
+        reserved = []
+        completed = []
+        for listing in get_my_listings(user["id"]):
+            if listing["status"] == "available":
+                active.append(listing)
+            if listing["status"] == "reserved":
+                reserved.append(listing)
+            if listing["status"] == "completed":
+                completed.append(listing)
+        active_cards = build_listing_cards(active)
+        reserved_cards = build_listing_cards(reserved)
+        completed_cards = build_listing_cards(completed)
+        if active_cards == "":
+            active_cards = '<p class="empty-message">Nothing here yet.</p>'
+        if reserved_cards == "":
+            reserved_cards = '<p class="empty-message">Nothing here yet.</p>'
+        if completed_cards == "":
+            completed_cards = '<p class="empty-message">Nothing here yet.</p>'
+        return render(
+            "my_listings",
+            active_listings=active_cards,
+            reserved_listings=reserved_cards,
+            completed_listings=completed_cards,
+        )

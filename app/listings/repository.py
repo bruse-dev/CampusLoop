@@ -52,3 +52,15 @@ def update_listing_status(listing_id, new_status):
     )
     connection.commit()
     connection.close()
+
+
+def get_listings_by_owner(owner_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(
+        "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE listings.owner_id = ? ORDER BY listings.created_at DESC",
+        (owner_id,),
+    )
+    rows = cursor.fetchall()
+    connection.close()
+    return rows
