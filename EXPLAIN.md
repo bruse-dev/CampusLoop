@@ -188,3 +188,105 @@ called by: Every full HTML page in app/web/pages via a <link> tag.
 reads/writes: none.
 breaks if removed: All form and search layouts appear unstyled and harder to use.
  6b12d55 (B7)
+
+app/auth/__init__.py
+purpose: Marks the app/auth folder as a Python package.
+called by: Python import system when app.auth modules are imported.
+reads/writes: none
+breaks if removed: Imports from app.auth may fail as package imports.
+
+app/auth/base.py
+purpose: Defines the AuthProvider base class with the sign-in method shape used by auth implementations.
+called by: app/auth/local_auth.py and app/auth/password_auth.py (inheritance); auth design referenced by app/auth/service.py.
+reads/writes: none
+breaks if removed: Auth provider classes cannot inherit the shared base and auth implementation imports fail.
+
+app/auth/local_auth.py
+purpose: Implements ProfilePickerAuth to store and read the signed-in user id in the Flask session.
+called by: app/auth/service.py (get_auth_provider when AUTH_PROVIDER is profile_picker).
+reads/writes: Reads/writes Flask session key user_id.
+breaks if removed: Profile-picker sign-in, current-user lookup, and logout fail in profile_picker mode.
+
+app/auth/password_auth.py
+purpose: Implements PasswordAuth to store and read the signed-in user id in the Flask session for password mode.
+called by: app/auth/service.py (get_auth_provider when AUTH_PROVIDER is password).
+reads/writes: Reads/writes Flask session key user_id.
+breaks if removed: Password-mode sign-in, current-user lookup, and logout fail when AUTH_PROVIDER is password.
+
+app/auth/service.py
+purpose: Provides auth helpers for choosing the auth provider, getting the current user, signing in/out, listing profiles, and validating password signup/login.
+called by: app/auth/routes.py, app/web/render.py, and feature routes that check the signed-in user.
+reads/writes: Reads config (AUTH_PROVIDER, DEMO_COLLEGE_ID); reads users table via app/users/repository.py; inserts users table rows on signup; reads/writes Flask session through the selected auth provider.
+breaks if removed: Sign-in/profile picker/password login/signup/logout and current-user header checks stop working.
+
+app/auth/routes.py
+purpose: Registers profile-picker, login, signup, and logout routes and guards profile routes when not in profile_picker mode.
+called by: app/__init__.py (register_routes).
+reads/writes: Reads request forms and AUTH_PROVIDER; reads users/profiles via app/auth/service.py and app/users/repository.py; writes Flask session via auth service; renders pages via app/web/render.py.
+breaks if removed: /profiles, /profiles/choose, /login, /signup, and /logout stop working.
+
+app/transactions/__init__.py
+purpose: Marks the app/transactions folder as a Python package.
+called by: Python import system when app.transactions modules are imported.
+reads/writes: none
+breaks if removed: Imports from app.transactions may fail as package imports.
+
+app/transactions/cards.py
+purpose: Builds HTML strings for transaction record boxes and action buttons on the My records page.
+called by: app/transactions/routes.py.
+reads/writes: none (reads values from record rows passed in).
+breaks if removed: My records page cannot show record details or handover/confirm buttons.
+
+app/transactions/repository.py
+purpose: Runs SQL to insert, fetch, and update transaction_records rows, including joined owner/recipient/listing details.
+called by: app/transactions/service.py.
+reads/writes: Reads/writes transaction_records table; reads listings and users tables in joins.
+breaks if removed: Interest creation, My records display, handover, and confirmation cannot read or update transaction data.
+
+app/transactions/routes.py
+purpose: Registers transaction routes for expressing interest, viewing My records, marking handed over, and confirming completion.
+called by: app/__init__.py (register_routes).
+reads/writes: Reads request forms and current user via app/auth/service.py; reads/writes transaction/listing data via app/transactions/service.py; renders pages via app/web/render.py.
+breaks if removed: Interest submission, My records page, and handover/confirmation actions stop working.
+
+app/transactions/service.py
+purpose: Contains transaction business rules for creating interest records, loading My records, marking handover, and confirming completion.
+called by: app/transactions/routes.py.
+reads/writes: Reads listings via app/listings/service.py; reads/writes transaction_records via app/transactions/repository.py; updates listing status via app/listings/service.py.
+breaks if removed: Interest validation/creation, record listing, handover, and completion flows stop working.
+
+app/seed/__init__.py
+purpose: Marks the app/seed folder as a Python package.
+called by: Python import system when app.seed modules are imported.
+reads/writes: none
+breaks if removed: Imports from app.seed may fail as package imports.
+
+app/seed/colleges.py
+purpose: Inserts the three fixed demo college rows used by the seed script.
+called by: app/seed/run_seed.py.
+reads/writes: Writes colleges table rows.
+breaks if removed: Seeding fails to create demo colleges.
+
+app/seed/listings.py
+purpose: Inserts the six fixed demo listing rows used by the seed script.
+called by: app/seed/run_seed.py.
+reads/writes: Writes listings table rows.
+breaks if removed: Seeding fails to create demo listings.
+
+app/seed/run_seed.py
+purpose: Rebuilds the demo database file, creates tables, and inserts fixed colleges, users, and listings.
+called by: Run directly as python -m app.seed.run_seed; imported/called by check_flow.py.
+reads/writes: Deletes DATABASE_PATH file if present; creates tables and writes colleges, users, and listings tables in the SQLite database.
+breaks if removed: Demo database reset/seed command and check_flow.py setup stop working.
+
+app/seed/users.py
+purpose: Inserts the five fixed demo users with hashed passwords for the seed script.
+called by: app/seed/run_seed.py.
+reads/writes: Writes users table rows.
+breaks if removed: Seeding fails to create demo users and demo login accounts.
+
+check_flow.py
+purpose: Runs an end-to-end scripted check of signup/login, discover, interest, handover, and confirmation flows using Flask test clients.
+called by: Run directly with python check_flow.py.
+reads/writes: Reseeds the SQLite database through run_seed(); reads app responses and prints PASS/FAIL results to terminal.
+breaks if removed: The automated end-to-end flow check is unavailable.
