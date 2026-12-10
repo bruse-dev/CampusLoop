@@ -5,7 +5,9 @@
 from datetime import datetime
 
 from app.listings.service import change_listing_status, get_listing
-from app.transactions.repository import insert_record
+from app.transactions.repository import (get_records_for_owner,
+                                         get_records_for_recipient,
+                                         insert_record)
 
 
 def express_interest(listing_id, recipient, form):
@@ -50,3 +52,10 @@ def express_interest(listing_id, recipient, form):
                   agreed_price, rent_start, rent_end, deposit, created_at)
     change_listing_status(listing_id, 'reserved')
     return ''
+
+
+def get_my_records(user_id):
+    return {
+        'owner_records': get_records_for_owner(user_id),
+        'recipient_records': get_records_for_recipient(user_id),
+    }
