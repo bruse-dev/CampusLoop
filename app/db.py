@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL DEFAULT '',
     college_id INTEGER NOT NULL,
     created_at TEXT NOT NULL,
     FOREIGN KEY (college_id) REFERENCES colleges (id)
@@ -30,12 +29,11 @@ CREATE TABLE IF NOT EXISTS listings (
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     category TEXT NOT NULL,
-    mode TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('sell', 'rent')),
     price INTEGER NOT NULL DEFAULT 0,
-    rent_per_day INTEGER NOT NULL DEFAULT 0,
+    rent_per_hour INTEGER NOT NULL DEFAULT 0,
     deposit_amount_recorded INTEGER NOT NULL DEFAULT 0,
     condition TEXT NOT NULL,
-    image_url TEXT NOT NULL DEFAULT '',
     pickup_area TEXT NOT NULL,
     negotiable INTEGER NOT NULL DEFAULT 0,
     available_from TEXT NOT NULL DEFAULT '',
@@ -50,7 +48,7 @@ CREATE TABLE IF NOT EXISTS transaction_records (
     listing_id INTEGER NOT NULL,
     owner_id INTEGER NOT NULL,
     recipient_id INTEGER NOT NULL,
-    type TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('buy', 'rent')),
     agreed_price INTEGER NOT NULL DEFAULT 0,
     rent_start TEXT NOT NULL DEFAULT '',
     rent_end TEXT NOT NULL DEFAULT '',
@@ -67,13 +65,23 @@ CREATE TABLE IF NOT EXISTS transaction_records (
 
 
 def get_connection():
-    connection = sqlite3.connect(DATABASE_PATH)
+    connection = sqlite3.connect(DATABASE_PATH, timeout=5.0)
+    connection.execute('PRAGMA foreign_keys = ON')
+    connection.execute('PRAGMA busy_timeout = 5000')
     connection.row_factory = sqlite3.Row
+    return connection
+
+
+def get_write_connection():
+    connection = get_connection()
+    connection.execute('BEGIN IMMEDIATE')
     return connection
 
 
 def create_tables():
     connection = get_connection()
-    connection.executescript(SCHEMA)
-    connection.commit()
-    connection.close()
+    try:
+        connection.executescript(SCHEMA)
+        connection.commit()
+    finally:
+        connection.close()

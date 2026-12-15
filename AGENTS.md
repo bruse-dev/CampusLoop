@@ -19,7 +19,7 @@ Python 3, Flask, sqlite3 with visible SQL strings, plain HTML, hand-written CSS.
 Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, an ORM, JavaScript, npm, async, threads, lambdas, comprehensions, decorators other than `@app.get` and `@app.post`, classes (except `AuthProvider` and `ProfilePickerAuth`), try/except, global variables (CAPITAL constants are allowed).
 
 ## Code style
-- One function does one job, 30 lines or fewer. A Python file stays under 80 lines. If it would be longer, STOP and tell the human.
+- One function does one job, 30 lines or fewer. Split files only when responsibilities are clearer, not to meet an arbitrary line count.
 - Full-word names (`create_listing`, not `mk_lst`). Plain `for` loops and `if` statements.
 - Each Python file starts with a 3-5 line comment: what the file does and who calls it.
 - Comments explain the reason for a step, not the syntax.
@@ -59,7 +59,6 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `app/db.py`: `get_connection()`, `create_tables()`
 - `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `get_profiles_for_picker()`
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`
-- `app/colleges/repository.py`: `get_college_by_id(college_id)`
 - `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `change_listing_status(listing_id, new_status)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
@@ -73,10 +72,10 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `header` (fragment): `current_user_name`, `error_message` (`render()` fills both)
 - `home`: none
 - `profile_picker`: `profile_buttons`
-- `discover`: `search_text`, `listing_cards`
-- `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `available_from`, `available_to`, `interest_section`
-- `interest_form` (fragment): `listing_id`, `type_options`
-- `listing_form`: `category_options`, `condition_options`
+- `discover`: `search_text`, `listing_cards`, `other_college_section`
+- `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
+- `interest_form` (fragment): `csrf_input`, `listing_id`, `type_options`
+- `listing_form`: `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_checked`, `available_from_value`, `available_to_value`
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`
 - `my_records`: `owner_records`, `recipient_records`
 

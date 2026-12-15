@@ -8,7 +8,7 @@ from app.auth.service import get_current_user
 from app.transactions.cards import build_record_boxes
 from app.transactions.service import (confirm_completion, express_interest,
                                       get_my_records, mark_handed_over)
-from app.web.render import render
+from app.web.render import is_valid_csrf, is_valid_id, render
 
 
 def register_routes(app):
@@ -17,6 +17,12 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect('/profiles')
+        if not is_valid_id(listing_id):
+            flash('Invalid listing.')
+            return redirect('/discover')
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/listings/' + str(listing_id))
         error = express_interest(listing_id, user, request.form)
         if error != '':
             flash(error)
@@ -32,9 +38,9 @@ def register_routes(app):
         owner_boxes = build_record_boxes(records['owner_records'], user['id'])
         recipient_boxes = build_record_boxes(records['recipient_records'], user['id'])
         if owner_boxes == '':
-            owner_boxes = '<p class="empty-message">No records yet.</p>'
+            owner_boxes = '<p class="empty-message">No records as owner yet.</p>'
         if recipient_boxes == '':
-            recipient_boxes = '<p class="empty-message">No records yet.</p>'
+            recipient_boxes = '<p class="empty-message">No records as recipient yet.</p>'
         return render('my_records', owner_records=owner_boxes, recipient_records=recipient_boxes)
 
     @app.post('/records/<int:record_id>/handed-over')
@@ -42,6 +48,12 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect('/profiles')
+        if not is_valid_id(record_id):
+            flash('Invalid record.')
+            return redirect('/my-records')
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/my-records')
         error = mark_handed_over(record_id, user)
         if error != '':
             flash(error)
@@ -52,6 +64,12 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect('/profiles')
+        if not is_valid_id(record_id):
+            flash('Invalid record.')
+            return redirect('/my-records')
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/my-records')
         error = confirm_completion(record_id, user)
         if error != '':
             flash(error)

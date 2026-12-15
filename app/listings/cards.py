@@ -22,7 +22,8 @@ def get_icon_for_category(category):
 def format_datetime(text):
     if text == "":
         return "-"
-    return text.replace("T", " ")
+    # Escape before display so stored date text cannot inject HTML.
+    return escape(text.replace("T", " "))
 
 
 def build_price_text(listing):
@@ -30,9 +31,7 @@ def build_price_text(listing):
     if mode == "sell":
         return "₹" + str(listing["price"])
     if mode == "rent":
-        return "₹" + str(listing["rent_per_day"]) + "/day"
-    if mode == "both":
-        return "₹" + str(listing["price"]) + " or ₹" + str(listing["rent_per_day"]) + "/day"
+        return "₹" + str(listing["rent_per_hour"]) + "/hour"
     return ""
 
 
@@ -42,9 +41,34 @@ def build_mode_text(listing):
         return "For sale"
     if mode == "rent":
         return "For rent"
-    if mode == "both":
-        return "Sale or rent"
     return ""
+
+
+def format_status(text):
+    if text == 'available':
+        return 'Available'
+    if text == 'reserved':
+        return 'Reserved'
+    if text == 'completed':
+        return 'Completed'
+    return escape(text)
+
+
+def build_deposit_line(listing):
+    amount = listing['deposit_amount_recorded']
+    if amount == 0:
+        return ''
+    return '<p><b>Deposit (information only):</b> ₹' + str(amount) + '</p>'
+
+
+def build_availability_line(listing):
+    if listing['mode'] != 'rent':
+        return ''
+    if listing['available_from'] == '' or listing['available_to'] == '':
+        return ''
+    start_text = format_datetime(listing['available_from'])
+    end_text = format_datetime(listing['available_to'])
+    return '<p><b>Available:</b> ' + start_text + ' to ' + end_text + '</p>'
 
 
 def build_negotiable_badge(listing):
@@ -81,20 +105,31 @@ def build_type_options(listing):
         return '<option value="buy">Buy</option>'
     if mode == "rent":
         return '<option value="rent">Rent</option>'
-    if mode == "both":
-        return '<option value="buy">Buy</option><option value="rent">Rent</option>'
     return ""
 
 
-def build_category_options():
-    options = ""
+def build_option(value, label, selected):
+    if value == selected:
+        return '<option value="' + escape(value) + '" selected>' + escape(label) + '</option>'
+    return '<option value="' + escape(value) + '">' + escape(label) + '</option>'
+
+
+def build_category_options(selected=''):
+    options = '<option value="">Choose a category</option>'
     for name in CATEGORY_NAMES:
-        options = options + '<option value="' + name + '">' + name + '</option>'
+        options = options + build_option(name, name, selected)
     return options
 
 
-def build_condition_options():
-    options = ""
+def build_condition_options(selected=''):
+    options = '<option value="">Choose a condition</option>'
     for name in CONDITION_NAMES:
-        options = options + '<option value="' + name + '">' + name + '</option>'
+        options = options + build_option(name, name, selected)
+    return options
+
+
+def build_mode_options(selected=''):
+    options = '<option value="">Choose sell or rent</option>'
+    options = options + build_option('sell', 'Sell', selected)
+    options = options + build_option('rent', 'Rent', selected)
     return options

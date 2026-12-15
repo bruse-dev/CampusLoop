@@ -13,6 +13,3 @@ class ProfilePickerAuth(AuthProvider):
 
     def sign_in(self, user_id):
         session['user_id'] = user_id
-
-    def sign_out(self):
-        session.pop('user_id', None)

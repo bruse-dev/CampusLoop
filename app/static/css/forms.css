@@ -3,6 +3,7 @@
 .form-row label { display: block; margin-bottom: 4px; font-weight: bold; }
 .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 8px; border: 1px solid #d9dde3; border-radius: 6px; font-size: 16px; font-family: Arial, sans-serif; }
 .form-row input[type=checkbox] { width: auto; }
-.search-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.search-row label { font-weight: bold; }
 .search-row input { flex: 1; padding: 8px; border: 1px solid #d9dde3; border-radius: 6px; font-size: 16px; }
 .inline-form { display: inline-block; margin-right: 8px; }

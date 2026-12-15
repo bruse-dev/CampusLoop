@@ -7,24 +7,85 @@ from html import escape
 from flask import flash
 from flask import redirect
 from flask import request
+from flask import session
 
 from app.auth.service import get_current_user
-from app.auth.service import get_login_url
+from app.listings.cards import build_availability_line
 from app.listings.cards import build_category_options
 from app.listings.cards import build_condition_options
+from app.listings.cards import build_deposit_line
 from app.listings.cards import build_listing_cards
+from app.listings.cards import build_mode_options
 from app.listings.cards import build_mode_text
 from app.listings.cards import build_negotiable_badge
 from app.listings.cards import build_price_text
 from app.listings.cards import build_type_options
-from app.listings.cards import format_datetime
+from app.listings.cards import format_status
 from app.listings.cards import get_icon_for_category
 from app.listings.service import check_listing_form
 from app.listings.service import create_listing
 from app.listings.service import get_discover_listings
 from app.listings.service import get_listing
 from app.listings.service import get_my_listings
-from app.web.render import render
+from app.listings.service import get_other_college_listings
+from app.web.render import is_valid_csrf, is_valid_id, render
+
+FORM_SESSION_KEY = 'listing_form_values'
+
+
+def empty_listing_form():
+    values = {}
+    values['title'] = ''
+    values['description'] = ''
+    values['category'] = ''
+    values['mode'] = ''
+    values['price'] = ''
+    values['rent_per_hour'] = ''
+    values['deposit_amount'] = ''
+    values['condition'] = ''
+    values['pickup_area'] = ''
+    values['negotiable'] = ''
+    values['available_from'] = ''
+    values['available_to'] = ''
+    return values
+
+
+def read_listing_form(form):
+    values = {}
+    values['title'] = form.get('title', '')
+    values['description'] = form.get('description', '')
+    values['category'] = form.get('category', '')
+    values['mode'] = form.get('mode', '')
+    values['price'] = form.get('price', '')
+    values['rent_per_hour'] = form.get('rent_per_hour', '')
+    values['deposit_amount'] = form.get('deposit_amount', '')
+    values['condition'] = form.get('condition', '')
+    values['pickup_area'] = form.get('pickup_area', '')
+    values['available_from'] = form.get('available_from', '')
+    values['available_to'] = form.get('available_to', '')
+    values['negotiable'] = ''
+    if form.get('negotiable', '') == 'yes':
+        values['negotiable'] = 'yes'
+    return values
+
+
+def build_listing_form_tokens(values):
+    tokens = {}
+    tokens['title_value'] = escape(values.get('title', ''))
+    tokens['description_value'] = escape(values.get('description', ''))
+    tokens['category_options'] = build_category_options(values.get('category', ''))
+    tokens['mode_options'] = build_mode_options(values.get('mode', ''))
+    tokens['price_value'] = escape(values.get('price', ''))
+    tokens['rent_per_hour_value'] = escape(values.get('rent_per_hour', ''))
+    tokens['deposit_value'] = escape(values.get('deposit_amount', ''))
+    tokens['condition_options'] = build_condition_options(values.get('condition', ''))
+    tokens['pickup_area_value'] = escape(values.get('pickup_area', ''))
+    tokens['available_from_value'] = escape(values.get('available_from', ''))
+    tokens['available_to_value'] = escape(values.get('available_to', ''))
+    tokens['negotiable_checked'] = ''
+    if values.get('negotiable', '') == 'yes':
+        tokens['negotiable_checked'] = ' checked'
+    return tokens
 
 
 def build_interest_section(listing, user):
@@ -40,7 +101,7 @@ def register_routes(app):
     def discover():
         user = get_current_user()
         if user is None:
-            return redirect(get_login_url())
+            return redirect("/profiles")
         search_text = request.args.get("search", "").strip()
         listings = get_discover_listings(user["college_id"], search_text)
         cards = build_listing_cards(listings)
@@ -49,13 +110,21 @@ def register_routes(app):
                 cards = '<p class="empty-message">No listings match your search.</p>'
             else:
                 cards = '<p class="empty-message">No listings yet.</p>'
-        return render("discover", search_text=escape(search_text), listing_cards=cards)
+        other_listings = get_other_college_listings(user["college_id"], search_text)
+        other_cards = build_listing_cards(other_listings)
+        other_college_section = ""
+        if other_cards != "":
+            other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
+        return render("discover", search_text=escape(search_text), listing_cards=cards, other_college_section=other_college_section)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
         user = get_current_user()
         if user is None:
             return redirect("/profiles")
+        if not is_valid_id(listing_id):
+            flash("Invalid listing.")
+            return redirect("/discover")
         listing = get_listing(listing_id)
         if listing is None:
             flash("Listing not found.")
@@ -65,17 +134,16 @@ def register_routes(app):
             listing_icon=get_icon_for_category(listing["category"]),
             listing_title=escape(listing["title"]),
             listing_negotiable_badge=build_negotiable_badge(listing),
-            listing_status=listing["status"],
+            listing_status=format_status(listing["status"]),
             listing_description=escape(listing["description"]),
             listing_category=escape(listing["category"]),
             listing_mode_text=build_mode_text(listing),
             listing_price_text=build_price_text(listing),
-            listing_deposit=str(listing["deposit_amount_recorded"]),
+            listing_deposit=build_deposit_line(listing),
             listing_condition=escape(listing["condition"]),
             listing_pickup_area=escape(listing["pickup_area"]),
             owner_name=escape(listing["owner_name"]),
-            available_from=format_datetime(listing["available_from"]),
-            available_to=format_datetime(listing["available_to"]),
+            availability_line=build_availability_line(listing),
             interest_section=build_interest_section(listing, user),
         )
 
@@ -84,22 +152,27 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect("/profiles")
-        return render(
-            "listing_form",
-            category_options=build_category_options(),
-            condition_options=build_condition_options(),
-        )
+        values = session.pop(FORM_SESSION_KEY, {})
+        if len(values) == 0:
+            values = empty_listing_form()
+        return render("listing_form", **build_listing_form_tokens(values))
 
     @app.post("/listings/create")
     def create_listing_page():
         user = get_current_user()
         if user is None:
             return redirect("/profiles")
+        if not is_valid_csrf(request.form):
+            session[FORM_SESSION_KEY] = read_listing_form(request.form)
+            flash("Invalid request. Please try again.")
+            return redirect("/listings/new")
         error = check_listing_form(request.form)
         if error != "":
+            session[FORM_SESSION_KEY] = read_listing_form(request.form)
             flash(error)
             return redirect("/listings/new")
         create_listing(request.form, user)
+        session.pop(FORM_SESSION_KEY, None)
         return redirect("/my-listings")
 
     @app.get("/my-listings")
@@ -121,11 +194,11 @@ def register_routes(app):
         reserved_cards = build_listing_cards(reserved)
         completed_cards = build_listing_cards(completed)
         if active_cards == "":
-            active_cards = '<p class="empty-message">Nothing here yet.</p>'
+            active_cards = '<p class="empty-message">No available listings.</p>'
         if reserved_cards == "":
-            reserved_cards = '<p class="empty-message">Nothing here yet.</p>'
+            reserved_cards = '<p class="empty-message">No reserved listings.</p>'
         if completed_cards == "":
-            completed_cards = '<p class="empty-message">Nothing here yet.</p>'
+            completed_cards = '<p class="empty-message">No completed listings.</p>'
         return render(
             "my_listings",
             active_listings=active_cards,

@@ -7,3 +7,4 @@ a:hover { text-decoration: underline; }
 .button:hover { background: #1e40af; text-decoration: none; }
 .error-box { max-width: 900px; margin: 12px auto; padding: 10px 14px; background: #fee2e2; color: #b91c1c; border-radius: 6px; }
 .empty-message { color: #6b7280; padding: 16px 0; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }

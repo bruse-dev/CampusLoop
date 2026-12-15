@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusLoop: Discover</title>
 <link rel="stylesheet" href="/static/css/base.css">
 <link rel="stylesheet" href="/static/css/layout.css">
@@ -12,8 +13,9 @@
 {{header}}
 <main class="page">
 <h1>Discover</h1>
-<form class="search-row" method="get" action="/discover"><input type="text" name="search" value="{{search_text}}" placeholder="Search by title"><button class="button" type="submit">Search</button></form>
+<form class="search-row" method="get" action="/discover"><label for="search">Search by title</label><input type="text" id="search" name="search" value="{{search_text}}" placeholder="Search by title"><button class="button" type="submit">Search</button></form>
 <div class="card-grid">{{listing_cards}}</div>
+{{other_college_section}}
 </main>
 <footer class="footer">CampusLoop only records agreements. No payments happen in the app.</footer>
 </body>

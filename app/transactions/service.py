@@ -4,11 +4,51 @@
 
 from datetime import datetime
 
-from app.listings.service import change_listing_status, get_listing
-from app.transactions.repository import (get_record_by_id, get_records_for_owner,
-                                         get_records_for_recipient, insert_record,
-                                         set_owner_confirmed, set_recipient_confirmed,
-                                         update_record_status)
+from app.listings.service import get_listing, is_valid_datetime_text
+from app.transactions.repository import (confirm_participant, get_record_by_id,
+                                          get_records_for_owner,
+                                          get_records_for_recipient,
+                                          insert_record_and_reserve_listing,
+                                          mark_handed_over_if_owner)
+from app.users.repository import get_user_by_id
+
+
+def calculate_rent_price(rent_per_hour, start_text, end_text):
+    # Rent is charged for each started hour at the listed hourly rate.
+    start_time = datetime.strptime(start_text, '%Y-%m-%dT%H:%M')
+    end_time = datetime.strptime(end_text, '%Y-%m-%dT%H:%M')
+    total_minutes = int((end_time - start_time).total_seconds() // 60)
+    hours = (total_minutes + 59) // 60
+    return rent_per_hour * hours
+
+
+def read_interest_form(form):
+    values = {}
+    values['type'] = form.get('type', '')
+    values['rent_start'] = form.get('rent_start', '')
+    values['rent_end'] = form.get('rent_end', '')
+    return values
+
+
+def check_interest_request(listing, values):
+    request_type = values['type']
+    if request_type != 'buy' and request_type != 'rent':
+        return 'Choose Buy or Rent.'
+    if request_type == 'buy' and listing['mode'] == 'rent':
+        return 'This item is only for rent.'
+    if request_type == 'rent' and listing['mode'] == 'sell':
+        return 'This item is only for sale.'
+    if request_type != 'rent':
+        return ''
+    rent_start = values['rent_start']
+    rent_end = values['rent_end']
+    if not is_valid_datetime_text(rent_start) or not is_valid_datetime_text(rent_end):
+        return 'Enter valid rent start and end date and time.'
+    if rent_end <= rent_start:
+        return 'Rent end must be after rent start.'
+    if rent_start < listing['available_from'] or rent_end > listing['available_to']:
+        return 'Rent dates must be inside the available window.'
+    return ''
 
 
 def express_interest(listing_id, recipient, form):
@@ -19,47 +59,63 @@ def express_interest(listing_id, recipient, form):
         return 'This item is not available.'
     if listing['owner_id'] == recipient['id']:
         return 'You cannot request your own listing.'
-    request_type = form.get('type', '')
-    if request_type != 'buy' and request_type != 'rent':
-        return 'Choose Buy or Rent.'
-    if request_type == 'buy' and listing['mode'] == 'rent':
-        return 'This item is only for rent.'
-    if request_type == 'rent' and listing['mode'] == 'sell':
-        return 'This item is only for sale.'
-    rent_start = form.get('rent_start', '')
-    rent_end = form.get('rent_end', '')
-    if request_type == 'rent':
-        if rent_start == '' or rent_end == '':
-            return 'Rent start and end date and time are required.'
-        if rent_end <= rent_start:
-            return 'Rent end must be after rent start.'
-        if rent_start < listing['available_from'] or rent_end > listing['available_to']:
-            return 'Rent dates must be inside the available window.'
-    if request_type == 'buy':
+    values = read_interest_form(form)
+    error = check_interest_request(listing, values)
+    if error != '':
+        return error
+    if values['type'] == 'buy':
         agreed_price = listing['price']
         rent_start = ''
         rent_end = ''
         deposit = 0
     else:
-        start_time = datetime.strptime(rent_start, '%Y-%m-%dT%H:%M')
-        end_time = datetime.strptime(rent_end, '%Y-%m-%dT%H:%M')
-        days = (end_time - start_time).days
-        if days < 1:
-            days = 1
-        agreed_price = listing['rent_per_day'] * days
+        agreed_price = calculate_rent_price(listing['rent_per_hour'], values['rent_start'], values['rent_end'])
+        rent_start = values['rent_start']
+        rent_end = values['rent_end']
         deposit = listing['deposit_amount_recorded']
     created_at = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    insert_record(listing_id, listing['owner_id'], recipient['id'], request_type,
-                  agreed_price, rent_start, rent_end, deposit, created_at)
-    change_listing_status(listing_id, 'reserved')
+    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], values['type'],
+                                               agreed_price, rent_start, rent_end, deposit, created_at)
+    if new_id == 0:
+        return 'This item is not available.'
     return ''
 
 
+def add_record_details(record):
+    view = dict(record)
+    listing = get_listing(view['listing_id'])
+    owner = get_user_by_id(view['owner_id'])
+    recipient = get_user_by_id(view['recipient_id'])
+    if listing is None:
+        view['listing_title'] = ''
+    else:
+        view['listing_title'] = listing['title']
+    if owner is None:
+        view['owner_name'] = ''
+        view['owner_email'] = ''
+    else:
+        view['owner_name'] = owner['name']
+        view['owner_email'] = owner['email']
+    if recipient is None:
+        view['recipient_name'] = ''
+        view['recipient_email'] = ''
+    else:
+        view['recipient_name'] = recipient['name']
+        view['recipient_email'] = recipient['email']
+    return view
+
+
+def build_record_views(records):
+    views = []
+    for record in records:
+        views.append(add_record_details(record))
+    return views
+
+
 def get_my_records(user_id):
-    return {
-        'owner_records': get_records_for_owner(user_id),
-        'recipient_records': get_records_for_recipient(user_id),
-    }
+    owner_records = build_record_views(get_records_for_owner(user_id))
+    recipient_records = build_record_views(get_records_for_recipient(user_id))
+    return {'owner_records': owner_records, 'recipient_records': recipient_records}
 
 
 def mark_handed_over(record_id, user):
@@ -70,7 +126,8 @@ def mark_handed_over(record_id, user):
         return 'Only the owner can mark an item as handed over.'
     if record['status'] != 'interested':
         return 'This record is not waiting for handover.'
-    update_record_status(record_id, 'handed_over')
+    if mark_handed_over_if_owner(record_id, user['id']) == 0:
+        return 'This record is not waiting for handover.'
     return ''
 
 
@@ -81,18 +138,11 @@ def confirm_completion(record_id, user):
     if record['status'] != 'handed_over':
         return 'Handover must happen before confirming.'
     now = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    if user['id'] == record['owner_id']:
-        if record['owner_confirmed_at'] != '':
-            return 'You already confirmed.'
-        set_owner_confirmed(record_id, now)
-    elif user['id'] == record['recipient_id']:
-        if record['recipient_confirmed_at'] != '':
-            return 'You already confirmed.'
-        set_recipient_confirmed(record_id, now)
-    else:
+    result = confirm_participant(record_id, user['id'], now)
+    if result == 'already':
+        return 'You already confirmed.'
+    if result == 'forbidden':
         return 'You are not part of this record.'
-    record = get_record_by_id(record_id)
-    if record['owner_confirmed_at'] != '' and record['recipient_confirmed_at'] != '':
-        update_record_status(record_id, 'completed')
-        change_listing_status(record['listing_id'], 'completed')
+    if result == 'not_ready':
+        return 'Handover must happen before confirming.'
     return ''

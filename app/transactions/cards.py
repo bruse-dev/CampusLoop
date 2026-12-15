@@ -4,13 +4,16 @@
 
 from html import escape
 
+from app.web.render import build_csrf_input
+
 
 def build_action_buttons(record, viewer_id):
     record_id = str(record['id'])
+    csrf_input = build_csrf_input()
     if record['status'] == 'interested' and viewer_id == record['owner_id']:
-        return '<form method="post" action="/records/' + record_id + '/handed-over" class="inlineform"><button class="button" type="submit">Mark as handed over</button> </form>'
+        return '<form method="post" action="/records/' + record_id + '/handed-over" class="inline-form">' + csrf_input + '<button class="button" type="submit">Mark as handed over</button> </form>'
     if record['status'] == 'interested' and viewer_id == record['recipient_id']:
-        return '<p class="emptymessage">Waiting for the owner to hand over.</p>'
+        return '<p class="empty-message">Waiting for the owner to hand over.</p>'
     if record['status'] == 'handed_over':
         already_confirmed = False
         if viewer_id == record['owner_id'] and record['owner_confirmed_at'] != '':
@@ -19,7 +22,7 @@ def build_action_buttons(record, viewer_id):
             already_confirmed = True
         if already_confirmed:
             return '<p class="empty-message">Waiting for the other side to confirm.</p>'
-        return '<form method="post" action="/records/' + record_id + '/confirm" class="inline-form"><button class="button" type="submit">Confirm completion</button></form>'
+        return '<form method="post" action="/records/' + record_id + '/confirm" class="inline-form">' + csrf_input + '<button class="button" type="submit">Confirm completion</button></form>'
     if record['status'] == 'completed':
         return '<p class="empty-message">Completed.</p>'
     return ''
@@ -41,7 +44,7 @@ def build_record_boxes(records, viewer_id):
         if record['recipient_confirmed_at'] != '':
             recipient_confirmed = 'yes'
         html = html + '<div class="record-box">'
-        html = html + '<h3 class="recordheading">' + escape(record['listing_title']) + '</h3>'
+        html = html + '<h3 class="record-heading">' + escape(record['listing_title']) + '</h3>'
         html = html + '<p>Type: ' + escape(record['type']) + ' · Price: ₹' + str(record['agreed_price']) + ' · Status: ' + escape(record['status']) + '</p> '
         html = html + '<p>Owner: ' + escape(record['owner_name']) + ' (' + escape(record['owner_email']) + ') · Recipient: ' + escape(record['recipient_name']) + ' (' + escape(record['recipient_email']) + ')</p>'
         html = html + rent_line

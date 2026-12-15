@@ -1,11 +1,23 @@
 # CampusLoop
 
-Campus marketplace for one college. It records agreements only. No payments.
+Campus marketplace for demo college accounts. It records agreements only; no payments happen in the app.
 
 ## Run
 
-1. pip install -r requirements.txt
-2. python -m app.seed.run_seed
-3. flask --app app run --debug
+1. `pip install -r requirements.txt`
+2. `python -m app.seed.run_seed`
+3. `flask --app app run --debug`
 
-Open http://127.0.0.1:5000
+Open http://127.0.0.1:5000 and choose a profile from `/profiles`.
+
+## Behavior
+
+- Sign-in is profile-picker only; password login, signup, and logout are not part of the app.
+- Discover shows available same-college listings first, then available listings from other colleges in a separate section.
+- Owners can sell for a fixed price or rent at an hourly rate; rent is charged for each started hour.
+- Expressions of interest, handover, and confirmation are recorded with guarded, atomic database updates.
+- Every state-changing POST requires a CSRF token.
+
+## Check
+
+Run `python check_flow.py`. This reseeds the demo database and exercises sign-in, search, interest, handover, confirmation, and validation cases.

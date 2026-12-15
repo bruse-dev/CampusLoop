@@ -29,15 +29,15 @@ def add_listings(connection):
     index = 0
     for row in rows:
         title, owner_id, category, mode = row[0], row[1], row[2], row[3]
-        price, rent_per_day, deposit, condition = row[4], row[5], row[6], row[7]
+        price, rent_per_hour, deposit, condition = row[4], row[5], row[6], row[7]
         pickup_area, negotiable = row[8], row[9]
         available_from, available_to = row[10], row[11]
         connection.execute(
             'INSERT INTO listings (title, owner_id, category, mode, price, '
-            'rent_per_day, deposit_amount_recorded, condition, pickup_area, '
+            'rent_per_hour, deposit_amount_recorded, condition, pickup_area, '
             'negotiable, available_from, available_to, description, status, '
             'created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            (title, owner_id, category, mode, price, rent_per_day, deposit,
+            (title, owner_id, category, mode, price, rent_per_hour, deposit,
              condition, pickup_area, negotiable, available_from, available_to,
              'Clean and ready for pickup.', 'available',
              created_at_values[index]),

@@ -1,11 +1,14 @@
 # check_flow.py
-# Runs the whole buy and rent flow with Flask test clients.
+# Runs the whole profile-picker buy and rent flow with Flask test clients.
 # Run with: python check_flow.py
 
+import re
 import sys
 
 from app import app
 from app.seed.run_seed import run_seed
+
+CSRF_PATTERN = re.compile(r'name="csrf_token" value="([^"]+)"')
 
 
 def check(condition, message):
@@ -15,55 +18,96 @@ def check(condition, message):
     print('PASS: ' + message)
 
 
-run_seed()
-recipient = app.test_client()
-owner = app.test_client()
+def get_csrf_token(client, path):
+    html = client.get(path).get_data(as_text=True)
+    match = CSRF_PATTERN.search(html)
+    if match is None:
+        return ''
+    return match.group(1)
 
-check(recipient.post('/login', data={'email': 'aarav@collegea.example', 'password': 'campus123'}).status_code == 302, 'a. login works')
 
-wrong_client = app.test_client()
-wrong_login = wrong_client.post('/login', data={'email': 'aarav@collegea.example', 'password': 'wrong'})
-check(wrong_login.status_code == 302 and 'Wrong email or password.' in wrong_client.get('/login').get_data(as_text=True), 'a2. wrong password shows message')
+def sign_in(client, user_id):
+    token = get_csrf_token(client, '/profiles')
+    return client.post('/profiles/choose', data={'csrf_token': token, 'user_id': str(user_id)})
 
-check(app.test_client().get('/discover').status_code == 302, 'a3. discover redirects when not logged in')
 
-dup_client = app.test_client()
-dup_signup = dup_client.post('/signup', data={'name': 'Test', 'email': 'aarav@collegea.example', 'password': 'longpassword1'})
-check(dup_signup.status_code == 302 and 'This email is already registered.' in dup_client.get('/signup').get_data(as_text=True), 'a4. duplicate email shows message')
+def body_of(client, path):
+    return client.get(path).get_data(as_text=True)
 
-short_client = app.test_client()
-short_client.post('/signup', data={'name': 'Test', 'email': 'new@collegea.example', 'password': 'short'})
-check('Password must be at least 8 characters.' in short_client.get('/signup').get_data(as_text=True), 'a5. short password shows message')
 
-new_client = app.test_client()
-new_signup = new_client.post('/signup', data={'name': 'Test', 'email': 'new@collegea.example', 'password': 'longpassword1'})
-new_login = new_client.post('/login', data={'email': 'new@collegea.example', 'password': 'longpassword1'})
-check(new_signup.status_code == 302 and new_login.status_code == 302 and new_client.get('/discover').status_code == 200, 'a6. signup then login works')
+def main():
+    run_seed()
+    recipient = app.test_client()
+    owner = app.test_client()
+    rent_owner = app.test_client()
+    forged = app.test_client()
 
-check('Scientific calculator' in recipient.get('/discover').get_data(as_text=True), 'b. discover shows listing')
+    check(app.test_client().get('/discover').status_code == 302, 'a. discover redirects when not signed in')
+    check(app.test_client().get('/login').status_code == 404, 'a2. password login route is gone')
+    check(app.test_client().get('/signup').status_code == 404, 'a3. password signup route is gone')
 
-search_text = recipient.get('/discover?search=calculator').get_data(as_text=True)
-check('Scientific calculator' in search_text and 'LAN cable' not in search_text, 'c. search filters listings')
+    forged_token = get_csrf_token(forged, '/profiles')
+    forged.post('/profiles/choose', data={'csrf_token': forged_token, 'user_id': '999999999'})
+    check(forged.get('/discover').status_code == 302, 'a4. forged profile id is rejected')
 
-bad_rent = recipient.post('/listings/2/interested', data={'type': 'rent'})
-check(bad_rent.status_code == 302 and 'Rent start and end date and time are required.' in recipient.get('/listings/2').get_data(as_text=True), 'd. missing rent dates shows message')
+    no_csrf = app.test_client()
+    no_csrf.post('/profiles/choose', data={'user_id': '1'})
+    check(no_csrf.get('/discover').status_code == 302, 'a5. profile pick needs a CSRF token')
 
-check(recipient.post('/listings/2/interested', data={'type': 'rent', 'rent_start': '2026-12-12T10:00', 'rent_end': '2026-12-14T10:00'}).status_code == 302, 'e. rent interest works')
+    check(sign_in(recipient, 1).status_code == 302, 'b. profile picker signs in')
+    recipient_token = get_csrf_token(recipient, '/listings/2')
+    check('Scientific calculator' in body_of(recipient, '/discover'), 'c. discover shows listing')
+    search_body = recipient.get('/discover', query_string={'search': 'calculator'}).get_data(as_text=True)
+    check('Scientific calculator' in search_body and 'LAN cable' not in search_body, 'd. search filters listings')
+    xss_body = recipient.get('/discover', query_string={'search': '<script>alert(1)</script>'}).get_data(as_text=True)
+    check('<script>' not in xss_body and '&lt;script&gt;' in xss_body, 'e. search text is escaped')
 
-buy = recipient.post('/listings/1/interested', data={'type': 'buy'})
-check(buy.status_code == 302 and 'interested' in recipient.get('/my-records').get_data(as_text=True), 'f. buy interest works')
+    bad_dates = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': 'bad', 'rent_end': 'bad'})
+    check(bad_dates.status_code == 302 and 'Enter valid rent start and end date and time.' in body_of(recipient, '/listings/2'), 'f. invalid rent datetime shows message')
+    no_csrf_interest = recipient.post('/listings/2/interested', data={'type': 'rent'})
+    check(no_csrf_interest.status_code == 302 and 'Invalid request. Please try again.' in body_of(recipient, '/listings/2'), 'g. interest needs a CSRF token')
 
-owner.post('/login', data={'email': 'diya@collegea.example', 'password': 'campus123'})
-owner.post('/records/1/handed-over')
-check('Only the owner can mark an item as handed over.' in owner.get('/my-records').get_data(as_text=True), 'g. wrong owner blocked')
+    rent = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
+    check(rent.status_code == 302 and '₹10' in body_of(recipient, '/my-records'), 'h. hourly rent interest works')
+    duplicate = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
+    check(duplicate.status_code == 302 and 'not available right now' in body_of(recipient, '/listings/2'), 'i. duplicate interest is blocked')
 
-owner.post('/records/2/handed-over')
-owner.post('/records/2/confirm')
-check('handed_over' in owner.get('/my-records').get_data(as_text=True), 'h. owner handed over and confirmed')
+    buy = recipient.post('/listings/1/interested', data={'csrf_token': recipient_token, 'type': 'buy'})
+    check(buy.status_code == 302 and 'interested' in body_of(recipient, '/my-records'), 'j. buy interest works')
 
-recipient.post('/records/2/confirm')
-check('completed' in recipient.get('/my-records').get_data(as_text=True), 'i. recipient confirms and record completes')
+    check(sign_in(owner, 2).status_code == 302, 'k. wrong owner signs in')
+    owner_token = get_csrf_token(owner, '/my-records')
+    owner.post('/records/1/handed-over', data={'csrf_token': owner_token})
+    check('Only the owner can mark an item as handed over.' in body_of(owner, '/my-records'), 'l. wrong owner blocked')
 
-check('completed' in recipient.get('/listings/1').get_data(as_text=True), 'j. listing shows completed')
+    check(sign_in(rent_owner, 3).status_code == 302, 'm. rent owner signs in')
+    rent_token = get_csrf_token(rent_owner, '/my-records')
+    rent_owner.post('/records/1/handed-over', data={'csrf_token': rent_token})
+    rent_page = body_of(rent_owner, '/my-records')
+    check('class="inline-form"' in rent_page and 'record-heading' in rent_page, 'n. record action classes are correct')
+    rent_owner.post('/records/1/confirm', data={'csrf_token': rent_token})
+    recipient.post('/records/1/confirm', data={'csrf_token': recipient_token})
+    check('Completed.' in body_of(recipient, '/my-records'), 'o. rent record completes')
 
-print('ALL CHECKS PASSED')
+    owner.post('/records/2/handed-over', data={'csrf_token': owner_token})
+    owner.post('/records/2/confirm', data={'csrf_token': owner_token})
+    recipient.post('/records/2/confirm', data={'csrf_token': recipient_token})
+    check('Completed' in body_of(recipient, '/listings/1'), 'p. buy record completes')
+
+    bad_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Bad price field', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': 'abc', 'rent_per_hour': '25', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '2026-12-20T09:00', 'available_to': '2026-12-20T11:00'})
+    form_page = body_of(recipient, '/listings/new')
+    check(bad_form.status_code == 302 and 'Enter a valid price.' in form_page, 'q. bad cross-mode price is rejected without a crash')
+    check('value="Bad price field"' in form_page and 'value="rent" selected' in form_page, 'r. submitted form values are preserved')
+    bad_date = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Unsafe date', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': '', 'rent_per_hour': '25', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '<script>alert(1)</script>', 'available_to': '2026-12-20T11:00'})
+    check(bad_date.status_code == 302 and 'Enter valid rent start and end date and time.' in body_of(recipient, '/listings/new'), 's. unsafe availability text is rejected')
+    good_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Test hourly item', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': '', 'rent_per_hour': '25', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '2026-12-20T09:00', 'available_to': '2026-12-20T11:00'})
+    check(good_form.status_code == 302 and '₹25/hour' in recipient.get('/discover', query_string={'search': 'Test hourly item'}).get_data(as_text=True), 't. rent display is per hour')
+    xss_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': '<script>x</script>', 'description': 'Test', 'category': 'Lab', 'mode': 'sell', 'price': '10', 'rent_per_hour': '', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '', 'available_to': ''})
+    xss_page = body_of(recipient, '/my-listings')
+    check(xss_form.status_code == 302 and '<script>x</script>' not in xss_page and '&lt;script&gt;x&lt;/script&gt;' in xss_page, 'u. listing title is escaped')
+
+    print('ALL CHECKS PASSED')
+
+
+if __name__ == '__main__':
+    main()

@@ -9,4 +9,3 @@ DATABASE_PATH = str(PROJECT_FOLDER / 'campusloop.db')
 SECRET_KEY = 'campusloop-demo-secret'
 DEMO_COLLEGE_ID = 1
 AUTH_PROVIDER = 'profile_picker'
-FEATURES = {'multiple_colleges': False, 'messaging': False, 'saved_items': False, 'ratings': False, 'geolocation': False}

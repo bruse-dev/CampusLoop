@@ -4,7 +4,11 @@
 
 from flask import Flask
 
+from app.auth.service import is_valid_auth_provider
 from app.config import SECRET_KEY
+
+if not is_valid_auth_provider():
+    raise RuntimeError('Unknown AUTH_PROVIDER in app/config.py.')
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
