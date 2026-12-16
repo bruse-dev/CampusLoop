@@ -1,12 +1,12 @@
 # app/auth/routes.py
-# Handles the profile picker sign-in routes.
+# Handles the profile picker sign-in and sign-out routes.
 # Called by: app/__init__.py
 
 from html import escape
 
 from flask import flash, redirect, request
 
-from app.auth.service import get_profiles_for_picker, sign_in_user
+from app.auth.service import get_profiles_for_picker, sign_in_user, sign_out_user
 from app.config import DEMO_COLLEGE_ID
 from app.users.repository import get_user_by_id
 from app.web.render import build_csrf_input, is_valid_csrf, is_valid_id, render
@@ -42,3 +42,11 @@ def register_routes(app):
             return redirect('/profiles')
         sign_in_user(int(user_id))
         return redirect('/discover')
+
+    @app.post('/profiles/logout')
+    def logout_action():
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/profiles')
+        sign_out_user()
+        return redirect('/profiles')

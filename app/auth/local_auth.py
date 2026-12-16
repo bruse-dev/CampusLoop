@@ -1,5 +1,5 @@
 # app/auth/local_auth.py
-# Stores the signed-in profile in the Flask session.
+# Stores and clears the signed-in profile in the Flask session.
 # Called by: app/auth/service.py
 
 from flask import session
@@ -13,3 +13,6 @@ class ProfilePickerAuth(AuthProvider):
 
     def sign_in(self, user_id):
         session['user_id'] = user_id
+
+    def sign_out(self):
+        session.pop('user_id', None)

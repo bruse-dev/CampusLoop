@@ -13,6 +13,7 @@ You are a typist. A human gives you numbered steps. Do exactly those steps.
    (a) files created or changed;
    (b) for each file 4 lines: purpose / called by / reads or writes / breaks if removed;
    (c) the check output. Then stop and wait.
+8. After every step, add a dated entry to `AI_LOG.md` recording what changed before printing the step report.
 
 ## Fixed stack
 Python 3, Flask, sqlite3 with visible SQL strings, plain HTML, hand-written CSS.
@@ -45,6 +46,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `GET /` — home (B, `app/web/routes.py`)
 - `GET /profiles` — profile picker (C)
 - `POST /profiles/choose` — sign in (C)
+- `POST /profiles/logout` — sign out (C)
 - `GET /discover` — list, and `?search=` (A)
 - `GET /listings/<id>` — detail (A)
 - `GET /listings/new` — form (A)
@@ -57,7 +59,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 
 ## Functions other people call (exact names)
 - `app/db.py`: `get_connection()`, `create_tables()`
-- `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `get_profiles_for_picker()`
+- `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `get_profiles_for_picker()`
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`
 - `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `change_listing_status(listing_id, new_status)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `format_datetime(text)`, `get_icon_for_category(category)`
@@ -69,18 +71,18 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - **Record:** `interested`, `handed_over`, `completed` (`cancelled` exists in the table but is not built.)
 
 ## Pages in `app/web/pages` and their `{{tokens}}`
-- `header` (fragment): `current_user_name`, `error_message` (`render()` fills both)
+- `header` (fragment): `current_user_name` (signed-in name plus logout form, or signed-out text), `error_message` (`render()` fills both)
 - `home`: none
 - `profile_picker`: `profile_buttons`
 - `discover`: `search_text`, `listing_cards`, `other_college_section`
 - `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
-- `interest_form` (fragment): `csrf_input`, `listing_id`, `type_options`
+- `interest_form` (fragment): `csrf_input`, `listing_id`, `type_options`, `rent_fields`
 - `listing_form`: `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_checked`, `available_from_value`, `available_to_value`
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`
 - `my_records`: `owner_records`, `recipient_records`
 
 Every full page has the standard skeleton and puts `{{header}}` first inside `<body>`. Pages hold tokens only: no loops, no logic.
-Text tokens are escaped by the route. Tokens that hold HTML (cards, badges, options, buttons) are built in Python, with `escape()` on every user value.
+Text tokens are escaped by the route. Tokens that hold HTML (cards, badges, options, buttons, logout form) are built in Python, with `escape()` on every user value.
 
 ## CSS classes (exact names)
 `nav`, `nav-brand`, `nav-user`, `page`, `detail-box`, `card-grid`, `card`, `card-icon`, `card-title`, `card-meta`, `badge`, `badge-negotiable`, `badge-status`, `record-box`, `record-heading`, `form-box`, `form-row`, `search-row`, `inline-form`, `button`, `error-box`, `empty-message`, `footer`

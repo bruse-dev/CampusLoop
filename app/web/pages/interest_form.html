@@ -1,9 +1,6 @@
 <form method="post" action="/listings/{{listing_id}}/interested">
   {{csrf_input}}
   <div class="form-row"><label for="type">I want to</label><select id="type" name="type">{{type_options}}</select></div>
-  <p>Rent start and end are needed only if you choose Rent.</p>
-  <p>Rent costs the listed hourly rate for each started hour.</p>
-  <div class="form-row"><label for="rent_start">Rent start</label><input type="datetime-local" id="rent_start" name="rent_start"></div>
-  <div class="form-row"><label for="rent_end">Rent end</label><input type="datetime-local" id="rent_end" name="rent_end"></div>
+  {{rent_fields}}
   <button class="button" type="submit">I'm interested</button>
 </form>

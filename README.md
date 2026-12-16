@@ -12,7 +12,8 @@ Open http://127.0.0.1:5000 and choose a profile from `/profiles`.
 
 ## Behavior
 
-- Sign-in is profile-picker only; password login, signup, and logout are not part of the app.
+- Sign-in and sign-out use the profile picker; password login and signup are not part of the app.
+- Logout sends a CSRF-protected POST to `/profiles/logout`, clears the session profile, and updates the header to the signed-out state.
 - Discover shows available same-college listings first, then available listings from other colleges in a separate section.
 - Owners can sell for a fixed price or rent at an hourly rate; rent is charged for each started hour.
 - Expressions of interest, handover, and confirmation are recorded with guarded, atomic database updates.

@@ -25,28 +25,28 @@ reads/writes: None.
 breaks if removed: `app.auth` imports may fail.
 
 app/auth/base.py
-purpose: Defines the `AuthProvider` shape for reading and setting the signed-in user id.
+purpose: Defines the `AuthProvider` shape for reading, setting, and clearing the signed-in user id.
 called by: `app/auth/local_auth.py` by inheritance.
 reads/writes: None.
-breaks if removed: `ProfilePickerAuth` cannot inherit the shared base.
+breaks if removed: `ProfilePickerAuth` cannot inherit the shared sign-in and sign-out contract.
 
 app/auth/local_auth.py
-purpose: Implements `ProfilePickerAuth` using the Flask session.
+purpose: Implements `ProfilePickerAuth` sign-in, sign-out, and current-user lookup using the Flask session.
 called by: `app/auth/service.py`.
-reads/writes: Reads and writes the session key `user_id`.
-breaks if removed: Profile-picker sign-in and current-user lookup fail.
+reads/writes: Reads and writes the session key `user_id`; removes it on sign-out.
+breaks if removed: Profile-picker sign-in, sign-out, and current-user lookup fail.
 
 app/auth/service.py
-purpose: Selects the only valid auth provider and exposes current-user and profile-list helpers.
+purpose: Selects the only valid auth provider and exposes current-user, sign-in, sign-out, and profile-list helpers.
 called by: `app/auth/routes.py`, `app/web/render.py`, and every guarded route module.
-reads/writes: Reads config and users; writes the session through `ProfilePickerAuth`.
-breaks if removed: Sign-in, header state, and all route guards fail.
+reads/writes: Reads config and users; writes and clears the session through `ProfilePickerAuth`.
+breaks if removed: Sign-in, sign-out, header state, and all route guards fail.
 
 app/auth/routes.py
-purpose: Registers the profile picker and the signed-in profile choice route.
+purpose: Registers the profile picker, signed-in profile choice, and sign-out routes.
 called by: `app/__init__.py`.
-reads/writes: Reads forms and users; writes the session; renders `profile_picker`.
-breaks if removed: `/profiles` and `/profiles/choose` stop working.
+reads/writes: Reads forms and users; writes and clears the session; renders `profile_picker`.
+breaks if removed: `/profiles`, `/profiles/choose`, and `/profiles/logout` stop working.
 
 app/colleges/__init__.py
 purpose: Marks the colleges folder as a Python package.
@@ -163,7 +163,7 @@ reads/writes: None.
 breaks if removed: `app.web` imports may fail.
 
 app/web/render.py
-purpose: Reads HTML pages and fills tokens in a single safe pass, including header, CSRF, and flash values.
+purpose: Reads HTML pages and fills tokens in a single safe pass, including header, signed-in logout form, CSRF, and flash values.
 called by: Every route module and `show_page.py`.
 reads/writes: Reads HTML files, session, flash messages, and the current user.
 breaks if removed: No page can render.
@@ -175,10 +175,10 @@ reads/writes: Reads the home page through `render()`.
 breaks if removed: `GET /` stops working.
 
 app/web/pages/header.html
-purpose: Shows navigation, the signed-in state, and flashed errors.
+purpose: Shows navigation, the signed-in state with logout form or signed-out text, and flashed errors.
 called by: `render()` when a page contains `{{header}}`.
 reads/writes: None.
-breaks if removed: Pages lose navigation and error display.
+breaks if removed: Pages lose navigation, auth state display, and error display.
 
 app/web/pages/home.html
 purpose: Shows the landing page and the profile-picker call to action.

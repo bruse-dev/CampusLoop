@@ -4,30 +4,18 @@
 
 from html import escape
 
-from flask import flash
-from flask import redirect
-from flask import request
-from flask import session
+from flask import flash, redirect, request, session
 
 from app.auth.service import get_current_user
-from app.listings.cards import build_availability_line
-from app.listings.cards import build_category_options
-from app.listings.cards import build_condition_options
-from app.listings.cards import build_deposit_line
-from app.listings.cards import build_listing_cards
-from app.listings.cards import build_mode_options
-from app.listings.cards import build_mode_text
-from app.listings.cards import build_negotiable_badge
-from app.listings.cards import build_price_text
-from app.listings.cards import build_type_options
-from app.listings.cards import format_status
-from app.listings.cards import get_icon_for_category
-from app.listings.service import check_listing_form
-from app.listings.service import create_listing
-from app.listings.service import get_discover_listings
-from app.listings.service import get_listing
-from app.listings.service import get_my_listings
-from app.listings.service import get_other_college_listings
+from app.listings.cards import (build_availability_line, build_category_options,
+                                build_condition_options, build_deposit_line,
+                                build_listing_cards, build_mode_options,
+                                build_mode_text, build_negotiable_badge,
+                                build_price_text, build_type_options,
+                                format_status, get_icon_for_category)
+from app.listings.service import (check_listing_form, create_listing,
+                                  get_discover_listings, get_listing,
+                                  get_my_listings, get_other_college_listings)
 from app.web.render import is_valid_csrf, is_valid_id, render
 
 FORM_SESSION_KEY = 'listing_form_values'
@@ -93,7 +81,18 @@ def build_interest_section(listing, user):
         return '<p class="empty-message">This item is not available right now.</p>'
     if listing["owner_id"] == user["id"]:
         return '<p class="empty-message">This is your own listing.</p>'
-    return render("interest_form", listing_id=listing["id"], type_options=build_type_options(listing))
+    rent_fields = ''
+    if listing["mode"] == 'rent':
+        rent_fields = '  <p>Rent start and end are needed only if you choose Rent.</p>\n'
+        rent_fields = rent_fields + '  <p>Rent costs the listed hourly rate for each started hour.</p>\n'
+        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_start">Rent start</label><input type="datetime-local" id="rent_start" name="rent_start"></div>\n'
+        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_end">Rent end</label><input type="datetime-local" id="rent_end" name="rent_end"></div>'
+    return render(
+        "interest_form",
+        listing_id=listing["id"],
+        type_options=build_type_options(listing),
+        rent_fields=rent_fields,
+    )
 
 
 def register_routes(app):

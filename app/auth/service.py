@@ -1,5 +1,5 @@
 # app/auth/service.py
-# Provides profile-picker sign-in helpers and the current user.
+# Provides profile-picker sign-in and sign-out helpers and the current user.
 # Called by: app/auth/routes.py, app/web/render.py, every feature routes.py
 
 from app.auth.local_auth import ProfilePickerAuth
@@ -28,6 +28,10 @@ def get_current_user():
 
 def sign_in_user(user_id):
     get_auth_provider().sign_in(user_id)
+
+
+def sign_out_user():
+    get_auth_provider().sign_out()
 
 
 def get_profiles_for_picker():

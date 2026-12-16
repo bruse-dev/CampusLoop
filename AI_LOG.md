@@ -1,1 +1,30 @@
 # AI log: date, step, what I changed by hand
+
+- 2026-12-16: First urgent change (logout): added `POST /profiles/logout`, `sign_out_user()`, `AuthProvider.sign_out()`, and `ProfilePickerAuth.sign_out()`; the header now clears the signed-in name after logout.
+- 2026-12-16: Documentation: updated `CODE_MAP.md`, `README.md`, `EXPLAIN.md`, `AGENTS.md`, `URGENT_CHANGES.md`, and this log to match the logout flow.
+- 2026-12-16: Compaction step 1: grouped the repeated imports in `app/listings/routes.py`.
+- 2026-12-16: Added rule 8 to `AGENTS.md`: record a dated entry in `AI_LOG.md` after every step.
+- 2026-12-16: Session check: reviewed all 20 OpenCode sessions recorded under `E:/AI-Stuff/Opencode/AP_mini_project/Project`. The sessions, in creation order, are listed below.
+- 2026-12-06: Session — Git version check (plan).
+- 2026-12-08: Session — Warmup form.html and style.css (build).
+- 2026-12-08: Session — Git push rejected (plan).
+- 2026-12-10: Session — User and college lookup repositories (build).
+- 2026-12-10: Session — Discover list A3 Day 4 (build).
+- 2026-12-10: Session — Listing detail and interest form (build).
+- 2026-12-11: Session — Step A5 listing creation (build).
+- 2026-12-11: Session — Switch AUTH_PROVIDER to password (build).
+- 2026-12-11: Session — My listings page (build).
+- 2026-12-11: Session — Search filtering on /discover (build).
+- 2026-12-11: Session — Explain blocks and code map (build).
+- 2026-12-11: Session — Critique codebase in fine detail (build).
+- 2026-12-11: Session — Audit listings/web layer (child of the critique session, explore).
+- 2026-12-11: Session — Audit auth/transactions/seed (child of the critique session, explore).
+- 2026-12-11: Session — Cross-cutting project audit (child of the critique session, general).
+- 2026-12-11: Session — Trace all routes end-to-end (child of the critique session, explore).
+- 2026-12-11: Session — Audit DB/state/seed/tests (child of the critique session, explore).
+- 2026-12-11: Session — Repo hygiene and contract audit (child of the critique session, general).
+- 2026-12-15: Session — First action in URGENT_Changes.md (build).
+- 2026-12-16: Session — Database updates after rent/buy (build).
+- 2026-12-16: Session check note — one older session, "SH110 26-27 mini project" (2026-11-29), is under `E:/AI-Stuff/Opencode/AP mini project`, outside this project directory.
+- 2026-12-16: Urgent issue 1 (discoverability): added a link on `/my-listings` pointing owners to `/my-records` for handover and confirm actions.
+- 2026-12-16: Urgent issue 2: made the interest form mode-aware with a `rent_fields` token; sell listings hide rent text and inputs, rent listings keep them. Updated `AGENTS.md` and `URGENT_CHANGES.md`.
