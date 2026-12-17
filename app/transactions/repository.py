@@ -10,7 +10,7 @@ from app.listings.service import reserve_listing_in_write
 SELECT_RECORDS = 'SELECT transaction_records.* FROM transaction_records '
 
 
-def insert_record_and_reserve_listing(listing_id, owner_id, recipient_id, record_type, agreed_price, rent_start, rent_end, deposit, created_at):
+def insert_record_and_reserve_listing(listing_id, owner_id, recipient_id, record_type, quantity, agreed_price, rent_start, rent_end, deposit, created_at):
     connection = get_write_connection()
     try:
         reserved = reserve_listing_in_write(connection, listing_id)
@@ -19,9 +19,9 @@ def insert_record_and_reserve_listing(listing_id, owner_id, recipient_id, record
             return 0
         cursor = connection.execute(
             'INSERT INTO transaction_records '
-            '(listing_id, owner_id, recipient_id, type, agreed_price, rent_start, rent_end, deposit_amount_recorded, status, created_at) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'interested\', ?)',
-            (listing_id, owner_id, recipient_id, record_type, agreed_price, rent_start, rent_end, deposit, created_at),
+            '(listing_id, owner_id, recipient_id, type, quantity, agreed_price, rent_start, rent_end, deposit_amount_recorded, status, created_at) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'interested\', ?)',
+            (listing_id, owner_id, recipient_id, record_type, quantity, agreed_price, rent_start, rent_end, deposit, created_at),
         )
         connection.commit()
         new_id = cursor.lastrowid

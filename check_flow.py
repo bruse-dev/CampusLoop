@@ -62,18 +62,24 @@ def main():
     xss_body = recipient.get('/discover', query_string={'search': '<script>alert(1)</script>'}).get_data(as_text=True)
     check('<script>' not in xss_body and '&lt;script&gt;' in xss_body, 'e. search text is escaped')
 
-    bad_dates = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': 'bad', 'rent_end': 'bad'})
+    bad_dates = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'rent_start': 'bad', 'rent_end': 'bad'})
     check(bad_dates.status_code == 302 and 'Enter valid rent start and end date and time.' in body_of(recipient, '/listings/2'), 'f. invalid rent datetime shows message')
-    no_csrf_interest = recipient.post('/listings/2/interested', data={'type': 'rent'})
+    no_csrf_interest = recipient.post('/listings/2/interested', data={})
     check(no_csrf_interest.status_code == 302 and 'Invalid request. Please try again.' in body_of(recipient, '/listings/2'), 'g. interest needs a CSRF token')
 
-    rent = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
-    check(rent.status_code == 302 and '₹10' in body_of(recipient, '/my-records'), 'h. hourly rent interest works')
-    duplicate = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'type': 'rent', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
+    rent = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'quantity': '2', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
+    check(rent.status_code == 302 and 'Quantity: 2' in body_of(recipient, '/my-records') and '₹20' in body_of(recipient, '/my-records'), 'h. hourly rent interest uses quantity')
+    duplicate = recipient.post('/listings/2/interested', data={'csrf_token': recipient_token, 'quantity': '2', 'rent_start': '2026-12-20T09:00', 'rent_end': '2026-12-20T10:00'})
     check(duplicate.status_code == 302 and 'not available right now' in body_of(recipient, '/listings/2'), 'i. duplicate interest is blocked')
 
-    buy = recipient.post('/listings/1/interested', data={'csrf_token': recipient_token, 'type': 'buy'})
-    check(buy.status_code == 302 and 'interested' in body_of(recipient, '/my-records'), 'j. buy interest works')
+    buy = recipient.post('/listings/1/interested', data={'csrf_token': recipient_token, 'quantity': '3'})
+    check(buy.status_code == 302 and 'Quantity: 3' in body_of(recipient, '/my-records'), 'j. buy interest uses quantity')
+
+    bad_quantity = recipient.post('/listings/3/interested', data={'csrf_token': recipient_token, 'quantity': '0'})
+    check(bad_quantity.status_code == 302 and 'Quantity must be a whole number of at least 1.' in body_of(recipient, '/listings/3'), 'j2. invalid quantity is rejected')
+
+    missing_listing = recipient.get('/listings/999999')
+    check(missing_listing.status_code == 404 and 'Listing not found' in missing_listing.get_data(as_text=True), 'j3. missing listing returns a real 404')
 
     check(sign_in(owner, 2).status_code == 302, 'k. wrong owner signs in')
     owner_token = get_csrf_token(owner, '/my-records')
@@ -105,6 +111,11 @@ def main():
     xss_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': '<script>x</script>', 'description': 'Test', 'category': 'Lab', 'mode': 'sell', 'price': '10', 'rent_per_hour': '', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '', 'available_to': ''})
     xss_page = body_of(recipient, '/my-listings')
     check(xss_form.status_code == 302 and '<script>x</script>' not in xss_page and '&lt;script&gt;x&lt;/script&gt;' in xss_page, 'u. listing title is escaped')
+
+    rent_form = body_of(recipient, '/listings/new?mode=rent')
+    check('Price Negotiable' in rent_form and 'badge-negotiable' in rent_form, 'v. rent form shows the negotiable badge')
+    sell_form = body_of(recipient, '/listings/new?mode=sell')
+    check('Price Negotiable' in sell_form and 'badge-negotiable' in sell_form, 'w. sell form shows the negotiable badge')
 
     print('ALL CHECKS PASSED')
 

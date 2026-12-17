@@ -82,19 +82,22 @@ def build_listing_form_section(values):
     html = html + '<div class="form-row"><label for="title">Title</label><input type="text" id="title" name="title" value="' + escape(values.get('title', '')) + '" required></div>'
     html = html + '<div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" required>' + escape(values.get('description', '')) + '</textarea></div>'
     html = html + '<div class="form-row"><label for="category">Category</label><select id="category" name="category" required>' + build_category_options(values.get('category', '')) + '</select></div>'
+    checked = ''
+    if values.get('negotiable', '') == 'yes':
+        checked = ' checked'
+    badge = '<span class="badge badge-negotiable">Price Negotiable</span>'
+    negotiable_row = '<div class="form-row"><label for="negotiable">' + badge + '</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"' + checked + '></div>'
     if mode == 'sell':
         html = html + '<div class="form-row"><label for="price">Sale price in ₹</label><input type="number" id="price" name="price" min="0" value="' + escape(values.get('price', '')) + '" required></div>'
+        html = html + negotiable_row
     else:
         html = html + '<div class="form-row"><label for="rent_per_hour">Rent per hour in ₹</label><input type="number" id="rent_per_hour" name="rent_per_hour" min="0" value="' + escape(values.get('rent_per_hour', '')) + '" required></div>'
+        html = html + negotiable_row
         html = html + '<div class="form-row"><label for="deposit_amount">Deposit in ₹ (required for Rent)</label><input type="number" id="deposit_amount" name="deposit_amount" min="0" value="' + escape(values.get('deposit_amount', '')) + '" required></div>'
         html = html + '<div class="form-row"><label for="available_from">Available from</label><input type="datetime-local" id="available_from" name="available_from" value="' + escape(values.get('available_from', '')) + '" required></div>'
         html = html + '<div class="form-row"><label for="available_to">Available to</label><input type="datetime-local" id="available_to" name="available_to" value="' + escape(values.get('available_to', '')) + '" required></div>'
     html = html + '<div class="form-row"><label for="condition">Condition</label><select id="condition" name="condition" required>' + build_condition_options(values.get('condition', '')) + '</select></div>'
     html = html + '<div class="form-row"><label for="pickup_area">Pickup area</label><input type="text" id="pickup_area" name="pickup_area" value="' + escape(values.get('pickup_area', '')) + '" required></div>'
-    checked = ''
-    if values.get('negotiable', '') == 'yes':
-        checked = ' checked'
-    html = html + '<div class="form-row"><label for="negotiable">Price is negotiable</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"' + checked + '></div>'
     html = html + '<button class="button" type="submit">Publish listing</button></form>'
     return html
 
@@ -144,12 +147,10 @@ def register_routes(app):
         if user is None:
             return redirect("/profiles")
         if not is_valid_id(listing_id):
-            flash("Invalid listing.")
-            return redirect("/discover")
+            return render("not_found"), 404
         listing = get_listing(listing_id)
         if listing is None:
-            flash("Listing not found.")
-            return redirect("/discover")
+            return render("not_found"), 404
         return render(
             "listing_detail",
             listing_icon=get_icon_for_category(listing["category"]),

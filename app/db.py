@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS transaction_records (
     rent_start TEXT NOT NULL DEFAULT '',
     rent_end TEXT NOT NULL DEFAULT '',
     deposit_amount_recorded INTEGER NOT NULL DEFAULT 0,
+    quantity INTEGER NOT NULL DEFAULT 1,
     status TEXT NOT NULL DEFAULT 'interested',
     owner_confirmed_at TEXT NOT NULL DEFAULT '',
     recipient_confirmed_at TEXT NOT NULL DEFAULT '',
@@ -82,6 +83,13 @@ def create_tables():
     connection = get_connection()
     try:
         connection.executescript(SCHEMA)
+        columns = connection.execute('PRAGMA table_info(transaction_records)').fetchall()
+        has_quantity = False
+        for column in columns:
+            if column['name'] == 'quantity':
+                has_quantity = True
+        if has_quantity is False:
+            connection.execute('ALTER TABLE transaction_records ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1')
         connection.commit()
     finally:
         connection.close()

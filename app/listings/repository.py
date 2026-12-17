@@ -77,20 +77,6 @@ def complete_listing(connection, listing_id):
         (listing_id,),
     )
 
-
-def update_listing_status(listing_id, new_status):
-    connection = get_connection()
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            "UPDATE listings SET status = ? WHERE id = ?",
-            (new_status, listing_id),
-        )
-        connection.commit()
-    finally:
-        connection.close()
-
-
 def get_listings_by_owner(owner_id):
     connection = get_connection()
     try:

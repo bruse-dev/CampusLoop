@@ -61,7 +61,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `app/db.py`: `get_connection()`, `create_tables()`
 - `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `get_profiles_for_picker()`
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`
-- `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `change_listing_status(listing_id, new_status)`, `check_listing_form(form)`, `create_listing(form, owner)`
+- `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
 - `app/web/render.py`: `render(page_name, **tokens)`
@@ -78,6 +78,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
 - `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`
 - `listing_form`: `listing_form_section`
+- `not_found`: none
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`
 - `my_records`: `owner_records`, `recipient_records`
 

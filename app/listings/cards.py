@@ -99,15 +99,6 @@ def build_listing_cards(listings):
     return cards_html
 
 
-def build_type_options(listing):
-    mode = listing["mode"]
-    if mode == "sell":
-        return '<option value="buy">Buy</option>'
-    if mode == "rent":
-        return '<option value="rent">Rent</option>'
-    return ""
-
-
 def build_option(value, label, selected):
     if value == selected:
         return '<option value="' + escape(value) + '" selected>' + escape(label) + '</option>'
@@ -125,11 +116,4 @@ def build_condition_options(selected=''):
     options = '<option value="">Choose a condition</option>'
     for name in CONDITION_NAMES:
         options = options + build_option(name, name, selected)
-    return options
-
-
-def build_mode_options(selected=''):
-    options = '<option value="">Choose sell or rent</option>'
-    options = options + build_option('sell', 'Sell', selected)
-    options = options + build_option('rent', 'Rent', selected)
     return options

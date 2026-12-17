@@ -11,6 +11,7 @@ from app.transactions.repository import (confirm_participant, get_record_by_id,
                                           insert_record_and_reserve_listing,
                                           mark_handed_over_if_owner)
 from app.users.repository import get_user_by_id
+from app.web.render import is_valid_amount
 
 
 def calculate_rent_price(rent_per_hour, start_text, end_text):
@@ -24,12 +25,18 @@ def calculate_rent_price(rent_per_hour, start_text, end_text):
 
 def read_interest_form(form):
     values = {}
+    values['quantity'] = form.get('quantity', '1')
+    if values['quantity'] == '':
+        values['quantity'] = '1'
     values['rent_start'] = form.get('rent_start', '')
     values['rent_end'] = form.get('rent_end', '')
     return values
 
 
 def check_interest_request(listing, values):
+    quantity_text = values['quantity']
+    if not is_valid_amount(quantity_text) or int(quantity_text) < 1:
+        return 'Quantity must be a whole number of at least 1.'
     if listing['mode'] != 'rent':
         return ''
     rent_start = values['rent_start']
@@ -59,18 +66,17 @@ def express_interest(listing_id, recipient, form):
     if error != '':
         return error
     if record_type == 'buy':
-        agreed_price = listing['price']
+        agreed_price = listing['price'] * int(values['quantity'])
         rent_start = ''
         rent_end = ''
         deposit = 0
     else:
-        agreed_price = calculate_rent_price(listing['rent_per_hour'], values['rent_start'], values['rent_end'])
+        agreed_price = calculate_rent_price(listing['rent_per_hour'], values['rent_start'], values['rent_end']) * int(values['quantity'])
         rent_start = values['rent_start']
         rent_end = values['rent_end']
         deposit = listing['deposit_amount_recorded']
     created_at = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], record_type,
-                                               agreed_price, rent_start, rent_end, deposit, created_at)
+    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], record_type, int(values['quantity']), agreed_price, rent_start, rent_end, deposit, created_at)
     if new_id == 0:
         return 'This item is not available.'
     return ''

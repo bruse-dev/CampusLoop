@@ -4,6 +4,8 @@ Pending issues for CampusLoop. These are not fixed yet. Issues are ordered by ur
 
 ## 1. Listing creation form does not adapt to Sell vs Rent
 
+**RESOLVED 2026-12-17:** `/listings/new` now uses a server-rendered mode step, and the form shows only the fields for the chosen mode. This section is kept as a history note.
+
 **Where:** listing creation form (`app/web/pages/listing_form.html`), used by `GET /listings/new` and `POST /listings/create`.
 
 **Observed:** The form always shows every mode-specific field:
@@ -25,6 +27,8 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 
 ## 2. Interest form has no quantity marker for Buy or Rent
 
+**RESOLVED 2026-12-17:** The interest form now has a quantity input, records store quantity, record boxes display it, and pricing uses buy price × quantity or hourly rate × started hours × quantity.
+
 **Where:** interest form (`app/web/pages/interest_form.html`) and transaction records (`app/transactions/`).
 
 **Observed:** When an interested person opens a listing and chooses Buy or Rent, the form asks only for the transaction type and, for Rent, the rent start/end dates. There is no quantity field or marker showing how many units the interested person wants to buy or rent.
@@ -34,6 +38,8 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 **Needed change (later):** Add a quantity marker/input for interested users for both Buy and Rent. The chosen quantity should be validated, stored with the transaction record, and shown in the owner/recipient record boxes. The fix must also decide whether quantity changes pricing (for example, buy total = price x quantity, rent total = hourly rate x hours x quantity) and keep that rule consistent between the form, backend validation, and displayed records.
 
 ## 3. Missing listings redirect instead of returning a real 404
+
+**RESOLVED 2026-12-17:** Invalid IDs and missing listings now render `not_found.html` with HTTP 404. This section is kept as a history note.
 
 **Where:** `GET /listings/<id>` in `app/listings/routes.py`.
 
@@ -50,6 +56,8 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 **Needed change (later):** Add `noindex, nofollow` using a meta tag or `X-Robots-Tag` response header for private/demo pages. Keep the public home page indexable if it is meant to be the landing page.
 
 ## 5. “Price is negotiable” marker in listing creation form needs better UI
+
+**RESOLVED 2026-12-17:** The listing creation form now shows a visible `badge badge-negotiable` marker reading exactly “Price Negotiable” next to the relevant amount field, with the same mode-neutral wording for Sell and Rent. The stored `negotiable` / `yes` checkbox still works and keeps its checked state. This section is kept as a history note.
 
 **Where:** listing creation form (`app/web/pages/listing_form.html`).
 

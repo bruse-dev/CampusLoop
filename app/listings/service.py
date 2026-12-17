@@ -11,7 +11,6 @@ from app.listings.repository import get_listings_from_other_colleges
 from app.listings.repository import complete_listing
 from app.listings.repository import insert_listing
 from app.listings.repository import reserve_listing_if_available
-from app.listings.repository import update_listing_status
 from app.web.render import is_valid_amount
 
 CATEGORY_NAMES = ['Electronics', 'Lab', 'Drawing', 'Clothing', 'Room', 'Events', 'Other']
@@ -32,10 +31,6 @@ def get_listing(listing_id):
 
 def get_my_listings(owner_id):
     return get_listings_by_owner(owner_id)
-
-
-def change_listing_status(listing_id, new_status):
-    update_listing_status(listing_id, new_status)
 
 
 def reserve_listing_in_write(connection, listing_id):

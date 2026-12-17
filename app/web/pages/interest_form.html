@@ -1,5 +1,6 @@
 <form method="post" action="/listings/{{listing_id}}/interested">
   {{csrf_input}}
+  <div class="form-row"><label for="quantity">Quantity</label><input type="number" id="quantity" name="quantity" min="1" value="1" required></div>
   {{rent_fields}}
   <button class="button" type="submit">I'm interested</button>
 </form>
