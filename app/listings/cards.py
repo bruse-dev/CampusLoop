@@ -105,6 +105,13 @@ def build_option(value, label, selected):
     return '<option value="' + escape(value) + '">' + escape(label) + '</option>'
 
 
+def build_mode_options(selected=''):
+    options = '<option value="">Choose sell or rent</option>'
+    options = options + build_option('sell', 'Sell', selected)
+    options = options + build_option('rent', 'Rent', selected)
+    return options
+
+
 def build_category_options(selected=''):
     options = '<option value="">Choose a category</option>'
     for name in CATEGORY_NAMES:

@@ -9,9 +9,10 @@ from flask import flash, redirect, request, session
 from app.auth.service import get_current_user
 from app.listings.cards import (build_availability_line, build_category_options,
                                 build_condition_options, build_deposit_line,
-                                build_listing_cards, build_mode_text,
-                                build_negotiable_badge, build_price_text,
-                                format_status, get_icon_for_category)
+                                build_listing_cards, build_mode_options,
+                                build_mode_text, build_negotiable_badge,
+                                build_price_text, format_status,
+                                get_icon_for_category)
 from app.listings.service import (check_listing_form, create_listing,
                                   get_discover_listings, get_listing,
                                   get_my_listings, get_other_college_listings)
@@ -57,49 +58,25 @@ def read_listing_form(form):
     return values
 
 
-def build_mode_choice_section():
-    html = '<h2>Choose one</h2>'
-    html = html + '<p class="inline-form">'
-    html = html + '<a class="button" href="/listings/new?mode=sell">Sell an item</a>'
-    html = html + '<a class="button" href="/listings/new?mode=rent">Rent an item</a>'
-    return html + '</p>'
-
-
-def listing_form_redirect(form):
-    mode = form.get('mode', '')
-    if mode not in ['sell', 'rent']:
-        mode = ''
-    return redirect('/listings/new?mode=' + mode)
-
-
-def build_listing_form_section(values):
-    mode = values.get('mode', '')
-    if mode not in ['sell', 'rent']:
-        return build_mode_choice_section()
-    html = '<form class="form-box" method="post" action="/listings/create">'
-    html = html + build_csrf_input()
-    html = html + '<input type="hidden" name="mode" value="' + escape(mode) + '">'
-    html = html + '<div class="form-row"><label for="title">Title</label><input type="text" id="title" name="title" value="' + escape(values.get('title', '')) + '" required></div>'
-    html = html + '<div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" required>' + escape(values.get('description', '')) + '</textarea></div>'
-    html = html + '<div class="form-row"><label for="category">Category</label><select id="category" name="category" required>' + build_category_options(values.get('category', '')) + '</select></div>'
-    checked = ''
+def build_listing_form_tokens(values):
+    tokens = {}
+    tokens['csrf_input'] = build_csrf_input()
+    tokens['title_value'] = escape(values.get('title', ''))
+    tokens['description_value'] = escape(values.get('description', ''))
+    tokens['category_options'] = build_category_options(values.get('category', ''))
+    tokens['mode_options'] = build_mode_options(values.get('mode', ''))
+    tokens['price_value'] = escape(values.get('price', ''))
+    tokens['rent_per_hour_value'] = escape(values.get('rent_per_hour', ''))
+    tokens['deposit_value'] = escape(values.get('deposit_amount', ''))
+    tokens['condition_options'] = build_condition_options(values.get('condition', ''))
+    tokens['pickup_area_value'] = escape(values.get('pickup_area', ''))
+    tokens['negotiable_label'] = '<span class="badge badge-negotiable" style="font-size: 16px;">Price Negotiable</span>'
+    tokens['negotiable_checked'] = ''
     if values.get('negotiable', '') == 'yes':
-        checked = ' checked'
-    badge = '<span class="badge badge-negotiable">Price Negotiable</span>'
-    negotiable_row = '<div class="form-row"><label for="negotiable">' + badge + '</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"' + checked + '></div>'
-    if mode == 'sell':
-        html = html + '<div class="form-row"><label for="price">Sale price in ₹</label><input type="number" id="price" name="price" min="0" value="' + escape(values.get('price', '')) + '" required></div>'
-        html = html + negotiable_row
-    else:
-        html = html + '<div class="form-row"><label for="rent_per_hour">Rent per hour in ₹</label><input type="number" id="rent_per_hour" name="rent_per_hour" min="0" value="' + escape(values.get('rent_per_hour', '')) + '" required></div>'
-        html = html + negotiable_row
-        html = html + '<div class="form-row"><label for="deposit_amount">Deposit in ₹ (required for Rent)</label><input type="number" id="deposit_amount" name="deposit_amount" min="0" value="' + escape(values.get('deposit_amount', '')) + '" required></div>'
-        html = html + '<div class="form-row"><label for="available_from">Available from</label><input type="datetime-local" id="available_from" name="available_from" value="' + escape(values.get('available_from', '')) + '" required></div>'
-        html = html + '<div class="form-row"><label for="available_to">Available to</label><input type="datetime-local" id="available_to" name="available_to" value="' + escape(values.get('available_to', '')) + '" required></div>'
-    html = html + '<div class="form-row"><label for="condition">Condition</label><select id="condition" name="condition" required>' + build_condition_options(values.get('condition', '')) + '</select></div>'
-    html = html + '<div class="form-row"><label for="pickup_area">Pickup area</label><input type="text" id="pickup_area" name="pickup_area" value="' + escape(values.get('pickup_area', '')) + '" required></div>'
-    html = html + '<button class="button" type="submit">Publish listing</button></form>'
-    return html
+        tokens['negotiable_checked'] = ' checked'
+    tokens['available_from_value'] = escape(values.get('available_from', ''))
+    tokens['available_to_value'] = escape(values.get('available_to', ''))
+    return tokens
 
 
 def build_interest_section(listing, user):
@@ -174,13 +151,13 @@ def register_routes(app):
         user = get_current_user()
         if user is None:
             return redirect("/profiles")
-        mode = request.args.get("mode", "")
         values = session.pop(FORM_SESSION_KEY, {})
         if len(values) == 0:
             values = empty_listing_form()
+        mode = request.args.get("mode", "")
         if mode in ['sell', 'rent']:
             values['mode'] = mode
-        return render("listing_form", listing_form_section=build_listing_form_section(values))
+        return render("listing_form", **build_listing_form_tokens(values))
 
     @app.post("/listings/create")
     def create_listing_page():
@@ -190,12 +167,12 @@ def register_routes(app):
         if not is_valid_csrf(request.form):
             session[FORM_SESSION_KEY] = read_listing_form(request.form)
             flash("Invalid request. Please try again.")
-            return listing_form_redirect(request.form)
+            return redirect("/listings/new")
         error = check_listing_form(request.form)
         if error != "":
             session[FORM_SESSION_KEY] = read_listing_form(request.form)
             flash(error)
-            return listing_form_redirect(request.form)
+            return redirect("/listings/new")
         create_listing(request.form, user)
         session.pop(FORM_SESSION_KEY, None)
         return redirect("/my-listings")

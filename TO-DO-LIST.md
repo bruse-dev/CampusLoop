@@ -4,7 +4,7 @@ Pending issues for CampusLoop. These are not fixed yet. Issues are ordered by ur
 
 ## 1. Listing creation form does not adapt to Sell vs Rent
 
-**RESOLVED 2026-12-17:** `/listings/new` now uses a server-rendered mode step, and the form shows only the fields for the chosen mode. This section is kept as a history note.
+**RESOLVED 2026-12-17, REVISED 2026-12-17:** `/listings/new` uses the restored form with the `I want to` mode dropdown; a small page script shows only the fields for the chosen mode. This section is kept as a history note.
 
 **Where:** listing creation form (`app/web/pages/listing_form.html`), used by `GET /listings/new` and `POST /listings/create`.
 
@@ -57,7 +57,7 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 
 ## 5. “Price is negotiable” marker in listing creation form needs better UI
 
-**RESOLVED 2026-12-17:** The listing creation form now shows a visible `badge badge-negotiable` marker reading exactly “Price Negotiable” next to the relevant amount field, with the same mode-neutral wording for Sell and Rent. The stored `negotiable` / `yes` checkbox still works and keeps its checked state. This section is kept as a history note.
+**RESOLVED 2026-12-17, REVISED 2026-12-17:** The restored listing creation form shows a visible `badge badge-negotiable` marker reading exactly “Price Negotiable” on the negotiable checkbox row, with the same mode-neutral wording for Sell and Rent. The stored `negotiable` / `yes` checkbox still works and keeps its checked state. This section is kept as a history note.
 
 **Where:** listing creation form (`app/web/pages/listing_form.html`).
 

@@ -38,3 +38,7 @@
 - 2026-12-17: Loop work block: implemented quantity with pricing and display, added 404 page for missing listings, removed dead listing helpers and status-change chain, updated AGENTS.md, TO-DO-LIST.md, and check_flow.py.
 - 2026-12-17: 20-minute loop work block ended. Quantity with pricing, real 404 page, dead-code cleanup, documentation updates and check_flow.py updates passed all checks; SEO work and negotiable UI were skipped by decision.
 - 2026-12-17: 20-minute block 2 (issue #5): made negotiable marker in new-listing creation form show exact "Price Negotiable" badge near amount field; existing detail/card negotiable display left unchanged; check_flow.py passed including v/w.
+- 2026-12-17: Restored old token-based listing form with the "I want to" dropdown; added the authorized JS exception and mode-field switching, kept Price Negotiable badge, updated AGENTS.md, TO-DO-LIST.md and check_flow.py; ALL CHECKS PASSED.
+- 2026-12-17: Placed the Price Negotiable checkbox on the same form row as the "I want to" selection box in the restored listing form; ALL CHECKS PASSED.
+- 2026-12-17: Moved Price Negotiable back to its own row at the end of the listing form and increased its font size to 16px; ALL CHECKS PASSED.
+- 2026-12-17: Made the Price Negotiable label inline with its checkbox on the final form row without changing the rest of the row; ALL CHECKS PASSED.

@@ -103,7 +103,7 @@ def main():
     bad_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Bad price field', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': 'abc', 'rent_per_hour': '25', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '2026-12-20T09:00', 'available_to': '2026-12-20T11:00'})
     form_page = body_of(recipient, '/listings/new')
     check(bad_form.status_code == 302 and 'Enter a valid price.' in form_page, 'q. bad cross-mode price is rejected without a crash')
-    check('value="Bad price field"' in form_page and 'name="mode" value="rent"' in form_page, 'r. submitted form values are preserved')
+    check('value="Bad price field"' in form_page and '<option value="rent" selected>' in form_page, 'r. submitted form values are preserved')
     bad_date = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Unsafe date', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': '', 'rent_per_hour': '25', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '<script>alert(1)</script>', 'available_to': '2026-12-20T11:00'})
     check(bad_date.status_code == 302 and 'Enter valid rent start and end date and time.' in body_of(recipient, '/listings/new'), 's. unsafe availability text is rejected')
     good_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': 'Test hourly item', 'description': 'Test', 'category': 'Lab', 'mode': 'rent', 'price': '', 'rent_per_hour': '25', 'deposit_amount': '50', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '2026-12-20T09:00', 'available_to': '2026-12-20T11:00'})
@@ -111,6 +111,8 @@ def main():
     xss_form = recipient.post('/listings/create', data={'csrf_token': recipient_token, 'title': '<script>x</script>', 'description': 'Test', 'category': 'Lab', 'mode': 'sell', 'price': '10', 'rent_per_hour': '', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '', 'available_to': ''})
     xss_page = body_of(recipient, '/my-listings')
     check(xss_form.status_code == 302 and '<script>x</script>' not in xss_page and '&lt;script&gt;x&lt;/script&gt;' in xss_page, 'u. listing title is escaped')
+    check('id="sell-fields"' in form_page and 'id="rent-fields"' in form_page, 'x. restored mode sections are present')
+    check('function updateModeFields' in form_page, 'y. mode choice script is present')
 
     rent_form = body_of(recipient, '/listings/new?mode=rent')
     check('Price Negotiable' in rent_form and 'badge-negotiable' in rent_form, 'v. rent form shows the negotiable badge')

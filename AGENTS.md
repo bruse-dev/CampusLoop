@@ -17,7 +17,7 @@ You are a typist. A human gives you numbered steps. Do exactly those steps.
 
 ## Fixed stack
 Python 3, Flask, sqlite3 with visible SQL strings, plain HTML, hand-written CSS.
-Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, an ORM, JavaScript, npm, async, threads, lambdas, comprehensions, decorators other than `@app.get` and `@app.post`, classes (except `AuthProvider` and `ProfilePickerAuth`), try/except, global variables (CAPITAL constants are allowed).
+Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, an ORM, JavaScript except in `app/web/pages/listing_form.html` for mode-dependent fields, npm, async, threads, lambdas, comprehensions, decorators other than `@app.get` and `@app.post`, classes (except `AuthProvider` and `ProfilePickerAuth`), try/except, global variables (CAPITAL constants are allowed).
 
 ## Code style
 - One function does one job, 30 lines or fewer. Split files only when responsibilities are clearer, not to meet an arbitrary line count.
@@ -62,7 +62,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `get_profiles_for_picker()`
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`
 - `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
-- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `format_datetime(text)`, `get_icon_for_category(category)`
+- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
 - `app/web/render.py`: `render(page_name, **tokens)`
 
@@ -77,12 +77,12 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `discover`: `search_text`, `listing_cards`, `other_college_section`
 - `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
 - `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`
-- `listing_form`: `listing_form_section`
+- `listing_form`: `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_label`, `negotiable_checked`, `available_from_value`, `available_to_value`
 - `not_found`: none
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`
 - `my_records`: `owner_records`, `recipient_records`
 
-Every full page has the standard skeleton and puts `{{header}}` first inside `<body>`. Pages hold tokens only: no loops, no logic.
+Every full page has the standard skeleton and puts `{{header}}` first inside `<body>`. Pages hold tokens only: no loops, no logic, except the small mode-field script in `app/web/pages/listing_form.html`.
 Text tokens are escaped by the route. Tokens that hold HTML (cards, badges, options, buttons, logout form) are built in Python, with `escape()` on every user value.
 
 ## CSS classes (exact names)
