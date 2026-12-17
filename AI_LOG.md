@@ -28,3 +28,4 @@
 - 2026-12-16: Session check note — one older session, "SH110 26-27 mini project" (2026-11-29), is under `E:/AI-Stuff/Opencode/AP mini project`, outside this project directory.
 - 2026-12-16: Urgent issue 1 (discoverability): added a link on `/my-listings` pointing owners to `/my-records` for handover and confirm actions.
 - 2026-12-16: Urgent issue 2: made the interest form mode-aware with a `rent_fields` token; sell listings hide rent text and inputs, rent listings keep them. Updated `AGENTS.md` and `URGENT_CHANGES.md`.
+
