@@ -24,21 +24,13 @@ def calculate_rent_price(rent_per_hour, start_text, end_text):
 
 def read_interest_form(form):
     values = {}
-    values['type'] = form.get('type', '')
     values['rent_start'] = form.get('rent_start', '')
     values['rent_end'] = form.get('rent_end', '')
     return values
 
 
 def check_interest_request(listing, values):
-    request_type = values['type']
-    if request_type != 'buy' and request_type != 'rent':
-        return 'Choose Buy or Rent.'
-    if request_type == 'buy' and listing['mode'] == 'rent':
-        return 'This item is only for rent.'
-    if request_type == 'rent' and listing['mode'] == 'sell':
-        return 'This item is only for sale.'
-    if request_type != 'rent':
+    if listing['mode'] != 'rent':
         return ''
     rent_start = values['rent_start']
     rent_end = values['rent_end']
@@ -60,10 +52,13 @@ def express_interest(listing_id, recipient, form):
     if listing['owner_id'] == recipient['id']:
         return 'You cannot request your own listing.'
     values = read_interest_form(form)
+    record_type = 'buy'
+    if listing['mode'] == 'rent':
+        record_type = 'rent'
     error = check_interest_request(listing, values)
     if error != '':
         return error
-    if values['type'] == 'buy':
+    if record_type == 'buy':
         agreed_price = listing['price']
         rent_start = ''
         rent_end = ''
@@ -74,7 +69,7 @@ def express_interest(listing_id, recipient, form):
         rent_end = values['rent_end']
         deposit = listing['deposit_amount_recorded']
     created_at = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], values['type'],
+    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], record_type,
                                                agreed_price, rent_start, rent_end, deposit, created_at)
     if new_id == 0:
         return 'This item is not available.'

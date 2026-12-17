@@ -28,4 +28,9 @@
 - 2026-12-16: Session check note — one older session, "SH110 26-27 mini project" (2026-11-29), is under `E:/AI-Stuff/Opencode/AP mini project`, outside this project directory.
 - 2026-12-16: Urgent issue 1 (discoverability): added a link on `/my-listings` pointing owners to `/my-records` for handover and confirm actions.
 - 2026-12-16: Urgent issue 2: made the interest form mode-aware with a `rent_fields` token; sell listings hide rent text and inputs, rent listings keep them. Updated `AGENTS.md` and `URGENT_CHANGES.md`.
-
+- 2026-12-17: Documentation: reordered `URGENT_CHANGES.md` by urgency (core form/transaction gaps and correctness first; SEO items after, with scope note kept).
+- 2026-12-17: Renamed `URGENT_CHANGES.md` to `TO-DO-LIST.md` as requested.
+- 2026-12-17: Changed heading in `TO-DO-LIST.md` to match the new filename.
+- 2026-12-17: Issue 1 token approach: /listings/new now uses a server-built listing_form_section token to choose Sell or Rent and show only mode-specific fields; deposit is rent-only and required; updated AGENTS.md token list and check_flow.py expectations.
+- 2026-12-17: Removed the interest form type dropdown; transaction type now comes from the listing mode, while rent listings still ask for rent dates.
+- 2026-12-17: Removed the separate Interested? section on listing detail and moved the interest form into the main detail box.

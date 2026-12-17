@@ -76,8 +76,8 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `profile_picker`: `profile_buttons`
 - `discover`: `search_text`, `listing_cards`, `other_college_section`
 - `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
-- `interest_form` (fragment): `csrf_input`, `listing_id`, `type_options`, `rent_fields`
-- `listing_form`: `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_checked`, `available_from_value`, `available_to_value`
+- `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`
+- `listing_form`: `listing_form_section`
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`
 - `my_records`: `owner_records`, `recipient_records`
 

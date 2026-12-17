@@ -1,6 +1,6 @@
-# URGENT_CHANGES.md
+# TO-DO-LIST.md
 
-Pending issues for CampusLoop. These are not fixed yet. Issues are ordered by urgency.
+Pending issues for CampusLoop. These are not fixed yet. Issues are ordered by urgency (most urgent first).
 
 ## 1. Listing creation form does not adapt to Sell vs Rent
 
@@ -33,7 +33,23 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 
 **Needed change (later):** Add a quantity marker/input for interested users for both Buy and Rent. The chosen quantity should be validated, stored with the transaction record, and shown in the owner/recipient record boxes. The fix must also decide whether quantity changes pricing (for example, buy total = price x quantity, rent total = hourly rate x hours x quantity) and keep that rule consistent between the form, backend validation, and displayed records.
 
-## 3. “Price is negotiable” marker in listing creation form needs better UI
+## 3. Missing listings redirect instead of returning a real 404
+
+**Where:** `GET /listings/<id>` in `app/listings/routes.py`.
+
+**Observed:** A missing listing flashes a message and redirects to `/discover` with a 302 response.
+
+**Needed change (later):** Return a proper 404 status with a simple plain-HTML not-found page. This is better for SEO and correctness.
+
+## 4. Private/demo pages are not marked `noindex`
+
+**Where:** private pages such as `/profiles`, `/discover`, `/listings/<id>`, `/listings/new`, `/my-listings`, and `/my-records`.
+
+**Observed:** These pages depend on signed-in session state and are not useful public search results. There is no robots meta tag or response header controlling indexing.
+
+**Needed change (later):** Add `noindex, nofollow` using a meta tag or `X-Robots-Tag` response header for private/demo pages. Keep the public home page indexable if it is meant to be the landing page.
+
+## 5. “Price is negotiable” marker in listing creation form needs better UI
 
 **Where:** listing creation form (`app/web/pages/listing_form.html`).
 
@@ -48,22 +64,6 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 ## SEO changes
 
 **Scope note:** Most app pages are behind the profile picker / sign-in flow. Search engines cannot see `/discover`, `/listings/<id>`, `/my-listings`, or `/my-records` unless they sign in. Before investing heavily in SEO, decide whether listings should ever become public/indexable. If they stay private, use `noindex` on private/demo pages. If they become public, several route/page token changes will need to be reflected in the spec.
-
-### 4. Missing listings redirect instead of returning a real 404
-
-**Where:** `GET /listings/<id>` in `app/listings/routes.py`.
-
-**Observed:** A missing listing flashes a message and redirects to `/discover` with a 302 response.
-
-**Needed change (later):** Return a proper 404 status with a simple plain-HTML not-found page. This is better for SEO and correctness.
-
-### 5. Private/demo pages are not marked `noindex`
-
-**Where:** private pages such as `/profiles`, `/discover`, `/listings/<id>`, `/listings/new`, `/my-listings`, and `/my-records`.
-
-**Observed:** These pages depend on signed-in session state and are not useful public search results. There is no robots meta tag or response header controlling indexing.
-
-**Needed change (later):** Add `noindex, nofollow` using a meta tag or `X-Robots-Tag` response header for private/demo pages. Keep the public home page indexable if it is meant to be the landing page.
 
 ### 6. No per-page title and description tokens
 
@@ -81,31 +81,7 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 **Needed change (later):** Add a meta description to every full page. Keep each description short, plain text, escaped, and specific to the page purpose.
 
-### 8. No canonical URLs
-
-**Where:** full-page templates, especially search and listing pages.
-
-**Observed:** Pages do not declare a canonical URL. Search URLs such as `/discover?search=calculator` can produce duplicate-looking pages.
-
-**Needed change (later):** Add `<link rel="canonical" href="...">` to full pages. For search results, decide whether to canonicalise to `/discover` or keep the query-specific URL if those results are intentionally public/indexable.
-
-### 9. No `robots.txt` / `sitemap.xml` strategy
-
-**Where:** site root / Flask routes.
-
-**Observed:** The app has no robots or sitemap strategy.
-
-**Needed change (later):** Add `/robots.txt` and `/sitemap.xml` only if public, indexable pages exist. The sitemap should include only public URLs that should be indexed. This may require updating the fixed route table.
-
-### 10. Heading structure should be reviewed and standardised
-
-**Where:** all full pages.
-
-**Observed:** The project uses headings, but the structure is not consistently treated as an SEO/accessibility contract. For example, record boxes use record titles as `<h3>` elements, while other card areas may not have equally clear section hierarchy.
-
-**Needed change (later):** Use one clear `<h1>` per page, logical `<h2>` sections, and `<h3>` only under those sections. Do not skip heading levels.
-
-### 11. Some link text is too vague
+### 8. Some link text is too vague
 
 **Where:** full-page templates, especially listing detail.
 
@@ -113,13 +89,37 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 **Needed change (later):** Use descriptive link text where practical, such as `Back to campus listings`, while keeping URLs unchanged.
 
-### 12. No Open Graph / social preview metadata
+### 9. Heading structure should be reviewed and standardised
+
+**Where:** all full pages.
+
+**Observed:** The project uses headings, but the structure is not consistently treated as an SEO/accessibility contract. For example, record boxes use record titles as `<h3>` elements, while other card areas may not have equally clear section hierarchy.
+
+**Needed change (later):** Use one clear `<h1>` per page, logical `<h2>` sections, and `<h3>` only under those sections. Do not skip heading levels.
+
+### 10. No canonical URLs
+
+**Where:** full-page templates, especially search and listing pages.
+
+**Observed:** Pages do not declare a canonical URL. Search URLs such as `/discover?search=calculator` can produce duplicate-looking pages.
+
+**Needed change (later):** Add `<link rel="canonical" href="...">` to full pages. For search results, decide whether to canonicalise to `/discover` or keep the query-specific URL if those results are intentionally public/indexable.
+
+### 11. No Open Graph / social preview metadata
 
 **Where:** public full pages.
 
 **Observed:** There are no `og:title`, `og:description`, `og:type`, or `twitter:card` tags.
 
 **Needed change (later):** Add basic Open Graph / Twitter preview metadata to public pages. This is low priority for the signed-in demo, but useful if the home page or public listing pages are shared.
+
+### 12. No `robots.txt` / `sitemap.xml` strategy
+
+**Where:** site root / Flask routes.
+
+**Observed:** The app has no robots or sitemap strategy.
+
+**Needed change (later):** Add `/robots.txt` and `/sitemap.xml` only if public, indexable pages exist. The sitemap should include only public URLs that should be indexed. This may require updating the fixed route table.
 
 ### 13. Structured data needs a spec decision; avoid JSON-LD for now
 

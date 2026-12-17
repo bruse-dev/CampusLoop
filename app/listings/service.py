@@ -117,6 +117,8 @@ def check_listing_form(form):
         if available_to <= available_from:
             return 'Available to must be after available from.'
     deposit_amount = form.get('deposit_amount', '')
+    if mode == 'rent' and not is_valid_amount(deposit_amount):
+        return 'Enter a deposit for renting.'
     if deposit_amount != '' and not is_valid_amount(deposit_amount):
         return 'Deposit must be a number.'
     return ''
@@ -131,7 +133,7 @@ def create_listing(form, owner):
     if mode == 'rent' and is_valid_amount(form.get('rent_per_hour', '')):
         rent_per_hour = int(form.get('rent_per_hour', ''))
     deposit = 0
-    if is_valid_amount(form.get('deposit_amount', '')):
+    if mode == 'rent' and is_valid_amount(form.get('deposit_amount', '')):
         deposit = int(form.get('deposit_amount', ''))
     negotiable = 0
     if form.get('negotiable', '') == 'yes':
