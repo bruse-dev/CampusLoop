@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusLoop: Sign up</title>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/cards.css">
+<link rel="stylesheet" href="/static/css/forms.css">
+</head>
+<body>
+{{header}}
+<main class="page">
+<h1>Create an account</h1>
+<form class="form-box" method="post" action="/signup">
+  <div class="form-row"><label for="name">Name</label><input type="text" id="name" name="name" required></div>
+  <div class="form-row"><label for="email">Email</label><input type="email" id="email" name="email" required></div>
+  <div class="form-row"><label for="password">Password (at least 8 characters)</label><input type="password" id="password" name="password" minlength="8" required></div>
+  <button class="button" type="submit">Sign up</button>
+</form>
+<p>Already registered? <a href="/login">Log in</a></p>
+</main>
+<footer class="footer">CampusLoop only records agreements. No payments happen in the app.</footer>
+</body>
+</html>

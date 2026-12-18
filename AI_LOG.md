@@ -42,3 +42,5 @@
 - 2026-12-17: Placed the Price Negotiable checkbox on the same form row as the "I want to" selection box in the restored listing form; ALL CHECKS PASSED.
 - 2026-12-17: Moved Price Negotiable back to its own row at the end of the listing form and increased its font size to 16px; ALL CHECKS PASSED.
 - 2026-12-17: Made the Price Negotiable label inline with its checkbox on the final form row without changing the rest of the row; ALL CHECKS PASSED.
+- 2026-12-18: U2 (home only, per user option 2): wrapped home page content in hero and feature-row/feature blocks in app/web/pages/home.html; login.html and signup.html not changed (missing).
+- 2026-12-18: STEP B5b: created app/web/pages/login.html (email and password login form) and app/web/pages/signup.html (name, email and password signup form) with the standard page skeleton; both show_page checks printed their pages.
