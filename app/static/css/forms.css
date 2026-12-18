@@ -1,9 +1,62 @@
-.form-box { background: #ffffff; border: 1px solid #d9dde3; border-radius: 8px; padding: 20px; }
-.form-row { margin-bottom: 14px; }
-.form-row label { display: block; margin-bottom: 4px; font-weight: bold; }
-.form-row input, .form-row select, .form-row textarea { width: 100%; padding: 8px; border: 1px solid #d9dde3; border-radius: 6px; font-size: 16px; font-family: Arial, sans-serif; }
-.form-row input[type=checkbox] { width: auto; }
-.search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
-.search-row label { font-weight: bold; }
-.search-row input { flex: 1; padding: 8px; border: 1px solid #d9dde3; border-radius: 6px; font-size: 16px; }
+/* forms.css: forms, inputs, search bar, login and signup box */
+
+.form-box {
+  background: #ffffff;
+  border: 1px solid #d9dde3;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.form-heading {
+  font-size: 18px;
+  padding-bottom: 6px;
+  margin: 24px 0 12px 0;
+  border-bottom: 2px solid #e8eefc;
+}
+.form-box .form-heading:first-child { margin-top: 0; }
+
+.form-row { margin-bottom: 16px; }
+.form-row label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+  color: #1e2a5a;
+}
+.form-row input,
+.form-row select,
+.form-row textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c3c9d4;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+}
+/* Highlight the field the student is typing in */
+.form-row input:focus,
+.form-row select:focus,
+.form-row textarea:focus {
+  outline: 2px solid #9db4f5;
+  border-color: #2f4ac0;
+}
+.form-row input[type=checkbox] { width: auto; margin-right: 6px; }
+
+/* Big submit button inside the big forms */
+.form-box .button { width: 100%; padding: 14px; font-size: 18px; }
+
+/* Search bar on the Discover page */
+.search-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.search-row input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #c3c9d4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.search-row input:focus { outline: 2px solid #9db4f5; border-color: #2f4ac0; }
+
 .inline-form { display: inline-block; margin-right: 8px; }
+
+/* Login and signup: a narrow box in the middle of the page */
+.auth-box { max-width: 420px; margin: 24px auto; }
+.auth-link { text-align: center; margin-top: 16px; }

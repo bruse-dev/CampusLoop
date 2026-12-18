@@ -1,10 +1,48 @@
+/* base.css: colours, fonts and buttons used on every page.
+   Palette: navy #1e2a5a, soft blue #e8eefc, page background #f4f6fb,
+   text #1f2933, grey text #6b7280, border #d9dde3 */
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, sans-serif; background: #f6f7f9; color: #1f2933; line-height: 1.5; }
-h1, h2, h3 { margin: 0 0 12px 0; }
-a { color: #2563eb; text-decoration: none; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #1f2933;
+  line-height: 1.5;
+}
+
+h1, h2, h3 { margin: 0 0 12px 0; color: #1e2a5a; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; }
+
+a { color: #2f4ac0; text-decoration: none; }
 a:hover { text-decoration: underline; }
-.button { display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
-.button:hover { background: #1e40af; text-decoration: none; }
-.error-box { max-width: 900px; margin: 12px auto; padding: 10px 14px; background: #fee2e2; color: #b91c1c; border-radius: 6px; }
+
+/* Buttons: used by both links and real buttons */
+.button {
+  display: inline-block;
+  padding: 10px 18px;
+  background: #1e2a5a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+}
+.button:hover { background: #2f4ac0; text-decoration: none; }
+
+/* Red message shown after a problem (flash message) */
+.error-box {
+  max-width: 1000px;
+  margin: 12px auto;
+  padding: 10px 14px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  border-radius: 6px;
+}
+
 .empty-message { color: #6b7280; padding: 16px 0; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
