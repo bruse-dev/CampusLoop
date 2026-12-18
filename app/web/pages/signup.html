@@ -12,6 +12,7 @@
 <body>
 {{header}}
 <main class="page">
+<div class="auth-box">
 <h1>Create an account</h1>
 <form class="form-box" method="post" action="/signup">
   <div class="form-row"><label for="name">Name</label><input type="text" id="name" name="name" required></div>
@@ -19,7 +20,8 @@
   <div class="form-row"><label for="password">Password (at least 8 characters)</label><input type="password" id="password" name="password" minlength="8" required></div>
   <button class="button" type="submit">Sign up</button>
 </form>
-<p>Already registered? <a href="/login">Log in</a></p>
+<p class="auth-link">Already registered? <a href="/login">Log in</a></p>
+</div>
 </main>
 <footer class="footer">CampusLoop only records agreements. No payments happen in the app.</footer>
 </body>
