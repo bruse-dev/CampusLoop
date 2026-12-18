@@ -15,9 +15,11 @@
 <h1>Sell or rent an item</h1>
 <form class="form-box" method="post" action="/listings/create">
   {{csrf_input}}
+  <h2 class="form-heading">Item details</h2>
   <div class="form-row"><label for="title">Title</label><input type="text" id="title" name="title" value="{{title_value}}" required></div>
   <div class="form-row"><label for="description">Description</label><textarea id="description" name="description" rows="4" required>{{description_value}}</textarea></div>
   <div class="form-row"><label for="category">Category</label><select id="category" name="category" required>{{category_options}}</select></div>
+  <h2 class="form-heading">Price</h2>
   <div class="form-row"><label for="mode">I want to</label><select id="mode" name="mode" required onchange="updateModeFields()">{{mode_options}}</select></div>
   <div id="sell-fields">
     <div class="form-row"><label for="price">Sale price in ₹</label><input type="number" id="price" name="price" min="0" value="{{price_value}}" required></div>
@@ -25,9 +27,11 @@
   <div id="rent-fields">
     <div class="form-row"><label for="rent_per_hour">Rent per hour in ₹</label><input type="number" id="rent_per_hour" name="rent_per_hour" min="0" value="{{rent_per_hour_value}}" required></div>
     <div class="form-row"><label for="deposit_amount">Deposit in ₹ (required for Rent)</label><input type="number" id="deposit_amount" name="deposit_amount" min="0" value="{{deposit_value}}" required></div>
+    <h2 class="form-heading">Rent dates</h2>
     <div class="form-row"><label for="available_from">Available from</label><input type="datetime-local" id="available_from" name="available_from" value="{{available_from_value}}" required></div>
     <div class="form-row"><label for="available_to">Available to</label><input type="datetime-local" id="available_to" name="available_to" value="{{available_to_value}}" required></div>
   </div>
+  <h2 class="form-heading">Condition, pickup and negotiation</h2>
   <div class="form-row"><label for="condition">Condition</label><select id="condition" name="condition" required>{{condition_options}}</select></div>
   <div class="form-row"><label for="pickup_area">Pickup area</label><input type="text" id="pickup_area" name="pickup_area" value="{{pickup_area_value}}" required></div>
   <div class="form-row" style="font-size: 16px;"><label for="negotiable" style="display: inline; margin-right: 4px;">{{negotiable_label}}</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"{{negotiable_checked}}></div>

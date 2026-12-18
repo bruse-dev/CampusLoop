@@ -12,22 +12,34 @@
 <body>
 {{header}}
 <main class="page">
+<p class="back-link"><a href="/discover">&larr; Back to Discover</a></p>
 <div class="detail-box">
-  <div class="card-icon">{{listing_icon}}</div>
-  <h1>{{listing_title}}</h1>
-  <p>{{listing_negotiable_badge}}<span class="badge badge-status">{{listing_status}}</span></p>
+  <div class="detail-header">
+    <div class="card-icon">{{listing_icon}}</div>
+    <div>
+      <h1>{{listing_title}}</h1>
+      <p class="detail-price">{{listing_price_text}}</p>
+      <p>{{listing_negotiable_badge}}<span class="badge badge-status">{{listing_status}}</span></p>
+    </div>
+  </div>
   <p>{{listing_description}}</p>
+</div>
+<div class="detail-box">
+  <h2>Item details</h2>
+  <div class="detail-list">
   <p><b>Category:</b> {{listing_category}}</p>
   <p><b>Type:</b> {{listing_mode_text}}</p>
-  <p><b>Price:</b> {{listing_price_text}}</p>
   {{listing_deposit}}
   <p><b>Condition:</b> {{listing_condition}}</p>
   <p><b>Pickup area:</b> {{listing_pickup_area}}</p>
   <p><b>Owner:</b> {{owner_name}}</p>
   {{availability_line}}
+  </div>
+</div>
+<div class="detail-box interest-box">
+  <h2>Interested?</h2>
   {{interest_section}}
 </div>
-<p><a href="/discover">Back to Discover</a></p>
 </main>
 <footer class="footer">CampusLoop only records agreements. No payments happen in the app.</footer>
 </body>

@@ -45,3 +45,4 @@
 - 2026-12-18: U2 (home only, per user option 2): wrapped home page content in hero and feature-row/feature blocks in app/web/pages/home.html; login.html and signup.html not changed (missing).
 - 2026-12-18: STEP B5b: created app/web/pages/login.html (email and password login form) and app/web/pages/signup.html (name, email and password signup form) with the standard page skeleton; both show_page checks printed their pages.
 - 2026-12-18: STEP U2b: wrapped the h1, form and following p in login.html and signup.html inside a div class="auth-box" and added class="auth-link" to each following p.
+- 2026-12-18: STEP U3: added page-subtitle on discover.html; restructured listing_detail.html into detail-header, detail-list and interest-box blocks with the back link at the top; added four form-heading headings in listing_form.html; wrapped the status sections in my_listings.html and the record sections in my_records.html.
