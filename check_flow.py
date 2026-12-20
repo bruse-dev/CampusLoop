@@ -1,5 +1,6 @@
 # check_flow.py
-# Runs the whole profile-picker buy and rent flow with Flask test clients.
+# Runs the whole profile-picker buy and rent flow with Flask test clients,
+# then extra checks for logout, CSRF, record rules, double reservation and form rules.
 # Run with: python check_flow.py
 
 import re
@@ -7,6 +8,8 @@ import sys
 
 from app import app
 from app.seed.run_seed import run_seed
+from app.transactions.repository import (confirm_participant, get_records_for_owner,
+                                          insert_record_and_reserve_listing)
 
 CSRF_PATTERN = re.compile(r'name="csrf_token" value="([^"]+)"')
 
@@ -119,7 +122,163 @@ def main():
     sell_form = body_of(recipient, '/listings/new?mode=sell')
     check('Price Negotiable' in sell_form and 'badge-negotiable' in sell_form, 'w. sell form shows the negotiable badge')
 
+    check_home_and_logout()
+    check_missing_csrf_on_posts()
+    check_confirm_rules()
+    check_interest_rules()
+    check_double_reservation()
+    check_listing_form_rules()
+    check_date_rules()
+    check_stylesheets_load()
+
     print('ALL CHECKS PASSED')
+
+
+def sign_in_new_client(user_id):
+    client = app.test_client()
+    sign_in(client, user_id)
+    return client
+
+
+def make_buy_record(recipient_id, listing_id):
+    # The recipient asks to buy one item, which creates a record.
+    recipient = sign_in_new_client(recipient_id)
+    token = get_csrf_token(recipient, '/listings/' + str(listing_id))
+    recipient.post('/listings/' + str(listing_id) + '/interested', data={'csrf_token': token, 'quantity': '1'})
+    return recipient
+
+
+def check_home_and_logout():
+    run_seed()
+    home = app.test_client().get('/')
+    check(home.status_code == 200 and 'CampusLoop' in home.get_data(as_text=True), 'z1. home page loads without signing in')
+    client = sign_in_new_client(1)
+    client.post('/profiles/logout', data={})
+    check(client.get('/discover').status_code == 200, 'z2. logout needs a CSRF token')
+    token = get_csrf_token(client, '/discover')
+    client.post('/profiles/logout', data={'csrf_token': token})
+    check(client.get('/discover').status_code == 302, 'z3. logout with a CSRF token signs the user out')
+
+
+def check_missing_csrf_on_posts():
+    run_seed()
+    client = sign_in_new_client(1)
+    client.post('/listings/create', data={'title': 'No token listing', 'description': 'Test', 'category': 'Lab', 'mode': 'sell', 'price': '10', 'condition': 'Good', 'pickup_area': 'Lab block'})
+    search = client.get('/discover', query_string={'search': 'No token listing'}).get_data(as_text=True)
+    check('card-title">No token listing' not in search, 'z4. create listing needs a CSRF token')
+    recipient = make_buy_record(1, 4)
+    owner = sign_in_new_client(5)
+    owner.post('/records/1/handed-over', data={})
+    owner_page = body_of(owner, '/my-records')
+    check('Invalid request. Please try again.' in owner_page and 'Status: interested' in owner_page, 'z5. handover needs a CSRF token')
+    owner.post('/records/1/handed-over', data={'csrf_token': get_csrf_token(owner, '/my-records')})
+    recipient.post('/records/1/confirm', data={})
+    recipient_page = body_of(recipient, '/my-records')
+    check('Invalid request. Please try again.' in recipient_page and 'Recipient confirmed: no' in recipient_page, 'z6. confirm needs a CSRF token')
+
+
+def check_confirm_rules():
+    run_seed()
+    recipient = make_buy_record(1, 4)
+    owner = sign_in_new_client(5)
+    owner_token = get_csrf_token(owner, '/my-records')
+    owner.post('/records/1/confirm', data={'csrf_token': owner_token})
+    check('Handover must happen before confirming.' in body_of(owner, '/my-records'), 'z7. confirm before handover is blocked')
+    owner.post('/records/1/handed-over', data={'csrf_token': owner_token})
+    stranger = sign_in_new_client(2)
+    stranger.post('/records/1/confirm', data={'csrf_token': get_csrf_token(stranger, '/discover')})
+    check('You are not part of this record.' in body_of(stranger, '/my-records'), 'z8. a stranger cannot confirm a record')
+    owner.post('/records/1/confirm', data={'csrf_token': owner_token})
+    owner.post('/records/1/confirm', data={'csrf_token': owner_token})
+    check('You already confirmed.' in body_of(owner, '/my-records'), 'z9. confirming twice is blocked')
+    make_buy_record(1, 6)
+    check(confirm_participant(2, 1, '2026-12-20T09:00:00') == 'not_ready', 'z10. confirm on a record that is not handed over is refused')
+
+
+def check_interest_rules():
+    run_seed()
+    owner = sign_in_new_client(5)
+    owner.post('/listings/4/interested', data={'csrf_token': get_csrf_token(owner, '/listings/4'), 'quantity': '1'})
+    check('You cannot request your own listing.' in body_of(owner, '/listings/4'), 'z11. owner cannot ask for their own listing')
+    recipient = sign_in_new_client(1)
+    token = get_csrf_token(recipient, '/listings/5')
+    recipient.post('/listings/5/interested', data={'csrf_token': token, 'quantity': '1', 'rent_start': '2026-12-21T10:00', 'rent_end': '2026-12-21T09:00'})
+    check('Rent end must be after rent start.' in body_of(recipient, '/listings/5'), 'z12. rent end before rent start is rejected')
+    recipient.post('/listings/5/interested', data={'csrf_token': token, 'quantity': '1', 'rent_start': '2026-12-01T09:00', 'rent_end': '2026-12-01T10:00'})
+    check('Rent dates must be inside the available window.' in body_of(recipient, '/listings/5'), 'z13. rent outside the available window is rejected')
+    missing = recipient.post('/listings/999999/interested', data={'csrf_token': token, 'quantity': '1'})
+    check(missing.status_code == 302 and 'Listing not found.' in body_of(recipient, '/discover'), 'z14. interest in a missing listing is rejected')
+
+
+def check_double_reservation():
+    run_seed()
+    first = insert_record_and_reserve_listing(6, 3, 1, 'buy', 1, 200, '', '', 0, '2026-12-20T09:00:00')
+    second = insert_record_and_reserve_listing(6, 3, 2, 'buy', 1, 200, '', '', 0, '2026-12-20T09:05:00')
+    check(first > 0 and second == 0, 'z15. a listing can be reserved only once')
+    check(len(get_records_for_owner(3)) == 1, 'z16. the refused reservation left no record behind')
+
+
+def submit_listing(client, changes):
+    form = {'title': 'Rule test', 'description': 'Test', 'category': 'Lab', 'mode': 'sell', 'price': '10', 'rent_per_hour': '', 'deposit_amount': '', 'condition': 'Good', 'pickup_area': 'Lab block', 'available_from': '', 'available_to': ''}
+    for key in changes:
+        form[key] = changes[key]
+    form['csrf_token'] = get_csrf_token(client, '/listings/new')
+    return client.post('/listings/create', data=form)
+
+
+def check_listing_form_rules():
+    run_seed()
+    client = sign_in_new_client(1)
+    rent = {'mode': 'rent', 'price': '', 'rent_per_hour': '20', 'deposit_amount': '50', 'available_from': '2026-12-20T09:00', 'available_to': '2026-12-20T11:00'}
+    cases = [
+        ({'title': ''}, 'Title, description and pickup area are required.'),
+        ({'category': 'Nope'}, 'Choose a category.'),
+        ({'condition': 'Nope'}, 'Choose a condition.'),
+        ({'mode': ''}, 'Choose sell or rent.'),
+        ({'price': ''}, 'Enter a price for selling.'),
+        ({'rent_per_hour': 'x'}, 'Enter a valid rent per hour.'),
+        ({'deposit_amount': 'x'}, 'Deposit must be a number.'),
+    ]
+    for changes, message in cases:
+        submit_listing(client, changes)
+        check(message in body_of(client, '/listings/new'), 'z17. sell form rejects: ' + message)
+    rent_cases = [
+        ({'rent_per_hour': ''}, 'Enter a rent per hour.'),
+        ({'available_to': '2026-12-20T08:00'}, 'Available to must be after available from.'),
+        ({'deposit_amount': ''}, 'Enter a deposit for renting.'),
+    ]
+    for changes, message in rent_cases:
+        merged = dict(rent)
+        for key in changes:
+            merged[key] = changes[key]
+        submit_listing(client, merged)
+        check(message in body_of(client, '/listings/new'), 'z18. rent form rejects: ' + message)
+
+
+def rent_dates_are_accepted(client, start_text, end_text):
+    changes = {'mode': 'rent', 'price': '', 'rent_per_hour': '20', 'deposit_amount': '50', 'available_from': start_text, 'available_to': end_text}
+    response = submit_listing(client, changes)
+    return response.headers['Location'].endswith('/my-listings')
+
+
+def check_date_rules():
+    run_seed()
+    client = sign_in_new_client(1)
+    check(rent_dates_are_accepted(client, '2028-02-29T09:00', '2028-03-01T09:00'), 'z19. 29 February 2028 is a real date')
+    check(rent_dates_are_accepted(client, '2000-02-29T09:00', '2000-03-01T09:00'), 'z20. 29 February 2000 is a real date')
+    check(rent_dates_are_accepted(client, '2027-02-29T09:00', '2027-03-01T09:00') is False, 'z21. 29 February 2027 is not a real date')
+    check(rent_dates_are_accepted(client, '2100-02-29T09:00', '2100-03-01T09:00') is False, 'z22. 29 February 2100 is not a real date')
+    check(rent_dates_are_accepted(client, '2026-04-31T09:00', '2026-05-01T09:00') is False, 'z23. 31 April is not a real date')
+
+
+def check_stylesheets_load():
+    run_seed()
+    client = sign_in_new_client(1)
+    for path in ['/', '/profiles', '/discover', '/listings/1', '/listings/new', '/my-listings', '/my-records', '/listings/999999']:
+        links = re.findall(r'<link rel="stylesheet" href="([^"]+)"', body_of(client, path))
+        check(len(links) >= 1, 'z24. page ' + path + ' links a stylesheet')
+        for link in links:
+            check(client.get(link).status_code == 200, 'z24. stylesheet ' + link + ' loads')
 
 
 if __name__ == '__main__':

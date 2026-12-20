@@ -136,3 +136,79 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Observed:** Structured data such as listing title, price, category, mode, and availability would be useful for SEO, but JSON-LD normally needs a `<script>` tag.
 
 **Needed change (later):** Do not add JSON-LD while the fixed stack forbids JavaScript/script tags. If structured data is required, update the spec first or use an allowed markup approach.
+
+## UI integrity and design scan findings (2026-12-19)
+
+Read-only scan across templates, CSS, render, routes, card builders, auth wiring, config, seed and checks (no source fixes applied).
+
+### 14. Orphan login/signup pages conflict with the live auth contract
+
+**Where:** `app/web/pages/login.html`, `app/web/pages/signup.html`, `app/auth/routes.py`, `AGENTS.md`.
+
+**Observed:** `login.html` and `signup.html` exist, but there are no `/login` or `/signup` routes (`check_flow.py` expects 404). The forms post to missing endpoints and do not include `{{csrf_input}}`. The pages are not in the AGENTS page/token contract and do not match the active `profile_picker` auth model. They still look like real pages because they use the standard skeleton/classes.
+
+**Needed change (later):** Either remove the orphan pages or fully wire them into the agreed auth contract (routes, CSRF, tokens, AGENTS/check updates). Do not leave dead forms in the UI.
+
+### 15. Listing form default mode shows the wrong field set
+
+**Where:** `app/web/pages/listing_form.html`.
+
+**Observed:** `updateModeFields()` treats any mode other than `sell` as rent. On first load the mode is `""` ("Choose sell or rent"), so the page shows rent-only fields (rent per hour, deposit, rent dates) while sell price is hidden/disabled. The visible select state and visible fields are inconsistent until the user changes mode.
+
+**Needed change (later):** Make the initial/default state neutral or explicitly aligned with the selected mode, while keeping the existing allowed JS exception and server-side validation as the source of truth.
+
+### 16. Status/type labels are inconsistent and raw
+
+**Where:** `app/listings/cards.py`, `app/listings/routes.py`, `app/transactions/cards.py`.
+
+**Observed:** Listing cards show raw lowercase statuses (`available/reserved/completed`) via `escape(listing["status"])`, while listing detail shows formatted labels via `format_status()` (`Available/Reserved/Completed`). Transaction records show raw codes such as `rent/buy` and `interested/handed_over/completed`; `handed_over` is unfriendly as a raw underscore value.
+
+**Needed change (later):** Use consistent, user-facing labels for statuses/types across cards, detail, and record boxes (for example map `handed_over` to `Handed over`).
+
+### 17. Discover search label/layout is awkward
+
+**Where:** `app/web/pages/discover.html`, `app/static/css/forms.css`.
+
+**Observed:** The search form has a visible `<label>Search by title</label>` inside `.search-row` (a flex row) and also uses the same text as placeholder. `.search-row` has no label styling, so the label competes with the input/button and crowds the layout.
+
+**Needed change (later):** Keep an accessible label, but style it appropriately (or visually hide it) so the search row layout stays clean and non-redundant.
+
+### 18. Empty-state messages are rendered inside card grids
+
+**Where:** `app/web/pages/discover.html`, `app/web/pages/my_listings.html`, `app/listings/routes.py`.
+
+**Observed:** When there are no listings, routes inject `<p class="empty-message">...</p>` into `{{listing_cards}}`, which sits inside `<div class="card-grid">`. The empty message becomes a grid item instead of a normal block message.
+
+**Needed change (later):** Render empty-state messages outside the grid container (or use a dedicated empty-state token/section).
+
+### 19. Rent interest form copy/validation cues are slightly misleading
+
+**Where:** `app/listings/routes.py` (`build_interest_section`), `app/web/pages/interest_form.html`.
+
+**Observed:** For rent listings the form says "Rent start and end are needed only if you choose Rent." even though the user is already on a rent listing. Rent start/end inputs also lack `required`, so browser feedback is weaker than the server-side validation.
+
+**Needed change (later):** Make the rent-only copy context-aware and align browser cues with the existing server validation rules.
+
+### 20. Listing form uses inline styles for negotiable control
+
+**Where:** `app/web/pages/listing_form.html`.
+
+**Observed:** The negotiable row/label uses inline `style` attributes (`font-size: 16px; display: inline; margin-right: 4px;`) instead of CSS classes.
+
+**Needed change (later):** Move these presentation rules into shared CSS classes to keep styling consistent with the rest of the UI.
+
+### 21. No styled global 404 for unknown routes
+
+**Where:** app route handling (no global 404 handler); `app/web/pages/not_found.html` is used only for missing listing detail.
+
+**Observed:** Unknown routes fall back to Flask's default unstyled 404 page, which is off-brand and inconsistent with the rest of the UI.
+
+**Needed change (later):** Add a styled global 404 page/handler that fits the existing page skeleton and navigation.
+
+### 22. Detail page emits empty deposit/availability lines
+
+**Where:** `app/web/pages/listing_detail.html`, `app/listings/cards.py`.
+
+**Observed:** `{{listing_deposit}}` and `{{availability_line}}` are always present in the template; when empty they render as blank lines/gaps in markup.
+
+**Needed change (later):** Render these detail rows conditionally so the detail list has no empty gaps.
