@@ -1,12 +1,10 @@
 # app/listings/service.py
 # Business logic for listing reads, creation and status changes.
-# Called by: app/listings/routes.py
+# Called by: app/listings/routes.py, app/transactions/service.py, app/transactions/repository.py
 
 from datetime import datetime
 
 from app.listings.repository import get_listing_by_id
-from app.listings.repository import get_listings_by_owner
-from app.listings.repository import get_listings_for_college
 from app.listings.repository import complete_listing
 from app.listings.repository import insert_listing
 from app.listings.repository import reserve_listing_if_available
@@ -16,16 +14,8 @@ CATEGORY_NAMES = ['Electronics', 'Lab', 'Drawing', 'Clothing', 'Room', 'Events',
 CONDITION_NAMES = ['New', 'Like new', 'Good', 'Fair']
 
 
-def get_discover_listings(college_id, search_text):
-    return get_listings_for_college(college_id, search_text)
-
-
 def get_listing(listing_id):
     return get_listing_by_id(listing_id)
-
-
-def get_my_listings(owner_id):
-    return get_listings_by_owner(owner_id)
 
 
 def reserve_listing_in_write(connection, listing_id):

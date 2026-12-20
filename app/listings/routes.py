@@ -13,9 +13,9 @@ from app.listings.cards import (build_availability_line, build_category_options,
                                 build_mode_text, build_negotiable_badge,
                                 build_price_text, format_status,
                                 get_icon_for_category)
-from app.listings.service import (check_listing_form, create_listing,
-                                  get_discover_listings, get_listing,
-                                  get_my_listings)
+from app.listings.repository import (get_listings_by_owner,
+                                     get_listings_for_college)
+from app.listings.service import check_listing_form, create_listing, get_listing
 from app.web.render import (build_csrf_input, is_valid_csrf, is_valid_id,
                             render)
 
@@ -104,7 +104,7 @@ def register_routes(app):
         if user is None:
             return redirect("/profiles")
         search_text = request.args.get("search", "").strip()
-        listings = get_discover_listings(user["college_id"], search_text)
+        listings = get_listings_for_college(user["college_id"], search_text)
         cards = build_listing_cards(listings)
         if cards == "":
             if search_text != "":
@@ -180,7 +180,7 @@ def register_routes(app):
         active = []
         reserved = []
         completed = []
-        for listing in get_my_listings(user["id"]):
+        for listing in get_listings_by_owner(user["id"]):
             if listing["status"] == "available":
                 active.append(listing)
             if listing["status"] == "reserved":

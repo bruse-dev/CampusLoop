@@ -1,6 +1,6 @@
 # app/listings/repository.py
 # Database access for listings (queries and status updates).
-# Called by: app/listings/service.py
+# Called by: app/listings/routes.py, app/listings/service.py
 
 from contextlib import closing
 
