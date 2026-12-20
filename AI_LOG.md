@@ -52,3 +52,4 @@
 - 2026-12-20: Phase 2 cleanup (authorized): removed dead other-college discover section (repository/service/routes/template) because only one college exists in demo data.
 - 2026-12-20: Phase 3 cleanup (authorized): simplified auth by removing AuthProvider class hierarchy (deleted app/auth/base.py and app/auth/local_auth.py), rewrote app/auth/service.py to use session directly, removed AUTH_PROVIDER from app/config.py, and removed provider validation from app/__init__.py.
 - 2026-12-20: Phase 4 cleanup (authorized): removed pass-through get_discover_listings/get_my_listings from app/listings/service.py; routes now call listing repository directly; updated headers in service.py and repository.py.
+- 2026-12-20: Phase 5 cleanup (authorized): merged app/seed/colleges.py, users.py, listings.py into app/seed/run_seed.py (same function names/bodies/data/order); deleted the three files; kept __init__.py.
