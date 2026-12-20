@@ -49,6 +49,8 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 
 ## 4. Private/demo pages are not marked `noindex`
 
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
+
 **Where:** private pages such as `/profiles`, `/discover`, `/listings/<id>`, `/listings/new`, `/my-listings`, and `/my-records`.
 
 **Observed:** These pages depend on signed-in session state and are not useful public search results. There is no robots meta tag or response header controlling indexing.
@@ -75,6 +77,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 ### 6. No per-page title and description tokens
 
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
+
 **Where:** `app/web/render.py` and all full-page templates under `app/web/pages/`.
 
 **Observed:** Page titles are static in each HTML file. Listing detail, discover, and other pages do not receive a dynamic title based on their content. There are no shared `{{page_title}}` / `{{page_description}}` tokens.
@@ -82,6 +86,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Needed change (later):** Add shared SEO tokens through `render()` and pass page-specific values from routes. Examples: `Scientific calculator — CampusLoop`, `Discover listings — CampusLoop`, and `My transaction records — CampusLoop`. Escape all text values before output.
 
 ### 7. No meta description on full pages
+
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
 
 **Where:** full-page templates under `app/web/pages/`.
 
@@ -91,6 +97,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 ### 8. Some link text is too vague
 
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
+
 **Where:** full-page templates, especially listing detail.
 
 **Observed:** Links such as `Back to Discover` give little context to search engines or screen readers.
@@ -98,6 +106,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Needed change (later):** Use descriptive link text where practical, such as `Back to campus listings`, while keeping URLs unchanged.
 
 ### 9. Heading structure should be reviewed and standardised
+
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
 
 **Where:** all full pages.
 
@@ -107,6 +117,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 ### 10. No canonical URLs
 
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
+
 **Where:** full-page templates, especially search and listing pages.
 
 **Observed:** Pages do not declare a canonical URL. Search URLs such as `/discover?search=calculator` can produce duplicate-looking pages.
@@ -114,6 +126,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Needed change (later):** Add `<link rel="canonical" href="...">` to full pages. For search results, decide whether to canonicalise to `/discover` or keep the query-specific URL if those results are intentionally public/indexable.
 
 ### 11. No Open Graph / social preview metadata
+
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
 
 **Where:** public full pages.
 
@@ -123,6 +137,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 
 ### 12. No `robots.txt` / `sitemap.xml` strategy
 
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
+
 **Where:** site root / Flask routes.
 
 **Observed:** The app has no robots or sitemap strategy.
@@ -130,6 +146,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Needed change (later):** Add `/robots.txt` and `/sitemap.xml` only if public, indexable pages exist. The sitemap should include only public URLs that should be indexed. This may require updating the fixed route table.
 
 ### 13. Structured data needs a spec decision; avoid JSON-LD for now
+
+**OUT OF SCOPE (beginner version):** not planned for the simple version; kept as an idea for later.
 
 **Where:** listing detail pages.
 
@@ -142,6 +160,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 Read-only scan across templates, CSS, render, routes, card builders, auth wiring, config, seed and checks (no source fixes applied).
 
 ### 14. Orphan login/signup pages conflict with the live auth contract
+
+**RESOLVED 2026-12-20:** the orphan login.html and signup.html pages were deleted.
 
 **Where:** `app/web/pages/login.html`, `app/web/pages/signup.html`, `app/auth/routes.py`, `AGENTS.md`.
 

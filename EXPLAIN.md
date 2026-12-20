@@ -1,13 +1,13 @@
 # EXPLAIN: one block per file
 
 app/__init__.py
-purpose: Creates the Flask app, rejects an unknown `AUTH_PROVIDER` at startup, and registers the four route modules.
+purpose: Creates the Flask app and registers the four route modules.
 called by: Flask through `flask --app app run --debug`.
-reads/writes: Reads `SECRET_KEY` and auth validation; registers routes on the app object.
+reads/writes: Reads `SECRET_KEY`; registers routes on the app object.
 breaks if removed: The app cannot start and no routes exist.
 
 app/config.py
-purpose: Holds shared paths, the demo college id, the profile-picker auth mode, and the development secret key.
+purpose: Holds shared paths, the demo college id, and the development secret key.
 called by: `app/__init__.py`, `app/db.py`, `app/auth/service.py`, `app/seed/run_seed.py`.
 reads/writes: Defines constants only.
 breaks if removed: Startup, database access, auth, and seeding lose their settings.
@@ -15,7 +15,7 @@ breaks if removed: Startup, database access, auth, and seeding lose their settin
 app/db.py
 purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables.
 called by: All repositories and `app/seed/run_seed.py`.
-reads/writes: Reads `DATABASE_PATH`; writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
+reads/writes: Reads `DATABASE_PATH`; reads and writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
 breaks if removed: All database reads and writes fail.
 
 app/auth/__init__.py
@@ -24,22 +24,10 @@ called by: Python package imports.
 reads/writes: None.
 breaks if removed: `app.auth` imports may fail.
 
-app/auth/base.py
-purpose: Defines the `AuthProvider` shape for reading, setting, and clearing the signed-in user id.
-called by: `app/auth/local_auth.py` by inheritance.
-reads/writes: None.
-breaks if removed: `ProfilePickerAuth` cannot inherit the shared sign-in and sign-out contract.
-
-app/auth/local_auth.py
-purpose: Implements `ProfilePickerAuth` sign-in, sign-out, and current-user lookup using the Flask session.
-called by: `app/auth/service.py`.
-reads/writes: Reads and writes the session key `user_id`; removes it on sign-out.
-breaks if removed: Profile-picker sign-in, sign-out, and current-user lookup fail.
-
 app/auth/service.py
-purpose: Selects the only valid auth provider and exposes current-user, sign-in, sign-out, and profile-list helpers.
+purpose: Provides profile-picker sign-in and sign-out helpers and the current user.
 called by: `app/auth/routes.py`, `app/web/render.py`, and every guarded route module.
-reads/writes: Reads config and users; writes and clears the session through `ProfilePickerAuth`.
+reads/writes: Reads and writes the session `user_id`; reads users through the users repository.
 breaks if removed: Sign-in, sign-out, header state, and all route guards fail.
 
 app/auth/routes.py
@@ -47,12 +35,6 @@ purpose: Registers the profile picker, signed-in profile choice, and sign-out ro
 called by: `app/__init__.py`.
 reads/writes: Reads forms and users; writes and clears the session; renders `profile_picker`.
 breaks if removed: `/profiles`, `/profiles/choose`, and `/profiles/logout` stop working.
-
-app/colleges/__init__.py
-purpose: Marks the colleges folder as a Python package.
-called by: Python package imports.
-reads/writes: None.
-breaks if removed: `app.colleges` imports may fail.
 
 app/users/__init__.py
 purpose: Marks the users folder as a Python package.
@@ -73,8 +55,8 @@ reads/writes: None.
 breaks if removed: `app.listings` imports may fail.
 
 app/listings/repository.py
-purpose: Runs listing queries, inserts new listings, and exposes guarded status writes for atomic flows.
-called by: `app/listings/service.py`, `app/transactions/repository.py`.
+purpose: Runs listing queries, inserts new listings, and exposes guarded status writes.
+called by: `app/listings/routes.py`, `app/listings/service.py`.
 reads/writes: Reads and writes the `listings` table; reads `users` to attach owner names.
 breaks if removed: Discover, detail, creation, and reservation/completion updates fail.
 
@@ -93,7 +75,7 @@ breaks if removed: Discover, detail, and listing form display helpers disappear.
 app/listings/routes.py
 purpose: Registers discover, detail, new-listing, create-listing, and my-listings routes.
 called by: `app/__init__.py`.
-reads/writes: Reads requests and session user; writes listings through the service; renders pages.
+reads/writes: Reads requests and session user; reads and writes listings through repository and service; renders pages.
 breaks if removed: All listing pages and actions stop working.
 
 app/transactions/__init__.py
@@ -132,28 +114,10 @@ called by: Python package imports.
 reads/writes: None.
 breaks if removed: `app.seed` imports may fail.
 
-app/seed/colleges.py
-purpose: Inserts the three demo colleges.
-called by: `app/seed/run_seed.py`.
-reads/writes: Writes the `colleges` table.
-breaks if removed: Seeding creates no colleges.
-
-app/seed/users.py
-purpose: Inserts the five demo users for the profile picker.
-called by: `app/seed/run_seed.py`.
-reads/writes: Writes the `users` table.
-breaks if removed: Seeding creates no demo profiles.
-
-app/seed/listings.py
-purpose: Inserts the six demo listings with hourly rent rates.
-called by: `app/seed/run_seed.py`.
-reads/writes: Writes the `listings` table.
-breaks if removed: Seeding creates no demo listings.
-
 app/seed/run_seed.py
-purpose: Deletes and rebuilds the demo database.
-called by: The developer and `check_flow.py`.
-reads/writes: Deletes `campusloop.db`; writes all four tables through the seed modules.
+purpose: Rebuilds the demo database and fills it with demo colleges, users, and listings.
+called by: The developer with `python -m app.seed.run_seed` and by `check_flow.py`.
+reads/writes: Deletes `campusloop.db`; writes the `colleges`, `users`, and `listings` tables.
 breaks if removed: The demo database cannot be reset.
 
 app/web/__init__.py
@@ -193,7 +157,7 @@ reads/writes: None.
 breaks if removed: Users cannot choose a profile.
 
 app/web/pages/discover.html
-purpose: Shows the search form, same-college cards, and the other-college section.
+purpose: Shows the search form and listing cards for the signed-in student's college.
 called by: The discover route.
 reads/writes: None.
 breaks if removed: Discover cannot display listings.
@@ -228,29 +192,17 @@ called by: The my-records route.
 reads/writes: None.
 breaks if removed: Users cannot review records.
 
-app/static/css/base.css
-purpose: Defines base typography, buttons, errors, empty states, and keyboard focus styles.
-called by: Every full page.
+app/web/pages/not_found.html
+purpose: Shows a simple not-found message when a listing is missing or invalid.
+called by: The listing detail route when the id is invalid or missing.
 reads/writes: None.
-breaks if removed: Pages lose base styling and focus cues.
+breaks if removed: Missing listings cannot show a friendly 404 page.
 
-app/static/css/layout.css
-purpose: Defines navigation, page, detail-box, and footer layout.
+app/static/css/style.css
+purpose: Defines base, layout, card, and form styles for every page.
 called by: Every full page.
 reads/writes: None.
-breaks if removed: Page layout collapses.
-
-app/static/css/cards.css
-purpose: Defines card grids, listing cards, badges, and record boxes.
-called by: Every full page.
-reads/writes: None.
-breaks if removed: Cards and record boxes lose styling.
-
-app/static/css/forms.css
-purpose: Defines form, search, and inline-form layouts.
-called by: Every full page.
-reads/writes: None.
-breaks if removed: Forms and search rows lose styling.
+breaks if removed: Pages lose their styling.
 
 show_page.py
 purpose: Prints a rendered page so remaining tokens are visible.
