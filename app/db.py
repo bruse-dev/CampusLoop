@@ -3,6 +3,7 @@
 # Called by: every repository.py and app/seed/run_seed.py
 
 import sqlite3
+from contextlib import closing
 
 from app.config import DATABASE_PATH
 
@@ -80,9 +81,6 @@ def get_write_connection():
 
 
 def create_tables():
-    connection = get_connection()
-    try:
+    with closing(get_connection()) as connection:
         connection.executescript(SCHEMA)
         connection.commit()
-    finally:
-        connection.close()

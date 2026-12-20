@@ -1,4 +1,4 @@
-/* forms.css: forms, inputs, search bar, login and signup box */
+/* forms.css: forms, inputs and the search bar */
 
 .form-box {
   background: #ffffff;
@@ -56,5 +56,3 @@
 .search-row input:focus { outline: 2px solid #9db4f5; border-color: #2f4ac0; }
 
 .inline-form { display: inline-block; margin-right: 8px; }
-
-/* Login and signup: a narrow box in the middle of the page */

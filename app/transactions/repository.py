@@ -2,6 +2,8 @@
 # Runs the SQL that reads and writes rows in the transaction_records table.
 # Called by: app/transactions/service.py
 
+from contextlib import closing
+
 from app.db import get_connection
 from app.db import get_write_connection
 from app.listings.service import complete_listing_in_write
@@ -11,8 +13,7 @@ SELECT_RECORDS = 'SELECT transaction_records.* FROM transaction_records '
 
 
 def insert_record_and_reserve_listing(listing_id, owner_id, recipient_id, record_type, quantity, agreed_price, rent_start, rent_end, deposit, created_at):
-    connection = get_write_connection()
-    try:
+    with closing(get_write_connection()) as connection:
         reserved = reserve_listing_in_write(connection, listing_id)
         if reserved == 0:
             connection.rollback()
@@ -26,13 +27,10 @@ def insert_record_and_reserve_listing(listing_id, owner_id, recipient_id, record
         connection.commit()
         new_id = cursor.lastrowid
         return new_id
-    finally:
-        connection.close()
 
 
 def mark_handed_over_if_owner(record_id, user_id):
-    connection = get_write_connection()
-    try:
+    with closing(get_write_connection()) as connection:
         cursor = connection.execute(
             "UPDATE transaction_records SET status = 'handed_over' WHERE id = ? AND owner_id = ? AND status = 'interested'",
             (record_id, user_id),
@@ -40,13 +38,10 @@ def mark_handed_over_if_owner(record_id, user_id):
         changed = cursor.rowcount
         connection.commit()
         return changed
-    finally:
-        connection.close()
 
 
 def confirm_participant(record_id, user_id, now):
-    connection = get_write_connection()
-    try:
+    with closing(get_write_connection()) as connection:
         record = connection.execute(
             'SELECT * FROM transaction_records WHERE id = ?',
             (record_id,),
@@ -85,41 +80,30 @@ def confirm_participant(record_id, user_id, now):
             complete_listing_in_write(connection, updated['listing_id'])
         connection.commit()
         return ''
-    finally:
-        connection.close()
 
 
 def get_records_for_owner(owner_id):
-    connection = get_connection()
-    try:
+    with closing(get_connection()) as connection:
         rows = connection.execute(
             SELECT_RECORDS + 'WHERE owner_id = ? ORDER BY created_at DESC',
             (owner_id,),
         ).fetchall()
         return rows
-    finally:
-        connection.close()
 
 
 def get_records_for_recipient(recipient_id):
-    connection = get_connection()
-    try:
+    with closing(get_connection()) as connection:
         rows = connection.execute(
             SELECT_RECORDS + 'WHERE recipient_id = ? ORDER BY created_at DESC',
             (recipient_id,),
         ).fetchall()
         return rows
-    finally:
-        connection.close()
 
 
 def get_record_by_id(record_id):
-    connection = get_connection()
-    try:
+    with closing(get_connection()) as connection:
         row = connection.execute(
             SELECT_RECORDS + 'WHERE id = ?',
             (record_id,),
         ).fetchone()
         return row
-    finally:
-        connection.close()
