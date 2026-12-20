@@ -66,9 +66,9 @@ CREATE TABLE IF NOT EXISTS transaction_records (
 
 
 def get_connection():
+    # timeout=5.0 makes SQLite wait up to 5 seconds for a locked database.
     connection = sqlite3.connect(DATABASE_PATH, timeout=5.0)
     connection.execute('PRAGMA foreign_keys = ON')
-    connection.execute('PRAGMA busy_timeout = 5000')
     connection.row_factory = sqlite3.Row
     return connection
 
@@ -83,13 +83,6 @@ def create_tables():
     connection = get_connection()
     try:
         connection.executescript(SCHEMA)
-        columns = connection.execute('PRAGMA table_info(transaction_records)').fetchall()
-        has_quantity = False
-        for column in columns:
-            if column['name'] == 'quantity':
-                has_quantity = True
-        if has_quantity is False:
-            connection.execute('ALTER TABLE transaction_records ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1')
         connection.commit()
     finally:
         connection.close()

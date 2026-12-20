@@ -58,5 +58,3 @@
 .inline-form { display: inline-block; margin-right: 8px; }
 
 /* Login and signup: a narrow box in the middle of the page */
-.auth-box { max-width: 420px; margin: 24px auto; }
-.auth-link { text-align: center; margin-top: 16px; }

@@ -1,6 +1,6 @@
 # _phase_check.py
 # Checks that cleanup phases 1 to N were done correctly. It changes nothing.
-# Run from the project root: python _phase_check.py 3
+# Run from the project root: python _phase_check.py 3   (phase ids: 1, 1b, 2, 3, 4, 5, 6, 7)
 # Phase N includes every check of the earlier phases, so an old phase cannot be undone by a later one.
 # Prints one PASS or FAIL line per check, then PHASE N OK or PHASE N FAILED (exit code 1).
 
@@ -74,6 +74,16 @@ def phase_1():
     text_must_be_present('app/db.py', 'quantity INTEGER NOT NULL DEFAULT 1')
 
 
+def phase_1b():
+    text_must_be_absent(r'^\s*(try|finally|except)\b', ['.py'])
+    text_must_be_absent(r'[Ll]ogin and signup', ['.css', '.html', '.py'])
+    for path in ['app/db.py', 'app/listings/repository.py', 'app/transactions/repository.py', 'app/users/repository.py']:
+        text_must_be_present(path, 'from contextlib import closing')
+    for path in ['app/db.py', 'app/listings/repository.py', 'app/transactions/repository.py', 'app/users/repository.py']:
+        text = read_text(path)
+        record('connection.close()' not in text, path + ' has no manual connection.close()')
+
+
 def phase_2():
     text_must_be_absent(r'other_college|from_other_colleges|From other colleges', ['.py', '.html'])
 
@@ -132,6 +142,7 @@ def phase_7():
         record(number in sections and 'OUT OF SCOPE' in sections[number], 'TO-DO-LIST.md item ' + str(number) + ' is marked OUT OF SCOPE')
     record(14 in sections and 'RESOLVED' in sections[14], 'TO-DO-LIST.md item 14 is marked RESOLVED')
     text_must_be_present('AGENTS.md', "own feature's repository")
+    text_must_be_present('AGENTS.md', 'closing(')
     text_must_be_present('README.md', '_doc_check.py')
     done = os.popen(sys.executable + ' _doc_check.py').read()
     record('OK: documents match the code' in done, '_doc_check.py reports OK')
@@ -139,21 +150,26 @@ def phase_7():
         print(done)
 
 
-PHASES = [phase_1, phase_2, phase_3, phase_4, phase_5, phase_6, phase_7]
+PHASES = [('1', phase_1), ('1b', phase_1b), ('2', phase_2), ('3', phase_3), ('4', phase_4), ('5', phase_5), ('6', phase_6), ('7', phase_7)]
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1].isdigit() is False or int(sys.argv[1]) < 1 or int(sys.argv[1]) > len(PHASES):
-        print('Usage: python _phase_check.py <phase number 1-7>')
+    ids = []
+    for phase_id, function in PHASES:
+        ids.append(phase_id)
+    if len(sys.argv) != 2 or sys.argv[1] not in ids:
+        print('Usage: python _phase_check.py <phase: ' + ', '.join(ids) + '>')
         return 1
-    last = int(sys.argv[1])
-    for index in range(last):
-        print('--- phase ' + str(index + 1) + ' checks')
-        PHASES[index]()
+    last = sys.argv[1]
+    for phase_id, function in PHASES:
+        print('--- phase ' + phase_id + ' checks')
+        function()
+        if phase_id == last:
+            break
     if all(results):
-        print('PHASE ' + str(last) + ' OK (' + str(len(results)) + ' checks)')
+        print('PHASE ' + last + ' OK (' + str(len(results)) + ' checks)')
         return 0
-    print('PHASE ' + str(last) + ' FAILED (' + str(results.count(False)) + ' of ' + str(len(results)) + ' checks failed)')
+    print('PHASE ' + last + ' FAILED (' + str(results.count(False)) + ' of ' + str(len(results)) + ' checks failed)')
     return 1
 
 
