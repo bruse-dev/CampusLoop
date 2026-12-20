@@ -18,17 +18,6 @@ def get_listings_for_college(college_id, search_text):
         return rows
 
 
-def get_listings_from_other_colleges(college_id, search_text):
-    with closing(get_connection()) as connection:
-        cursor = connection.cursor()
-        cursor.execute(
-            "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id != ? AND listings.status = 'available' AND listings.title LIKE ? ORDER BY listings.created_at DESC",
-            (college_id, "%" + search_text + "%"),
-        )
-        rows = cursor.fetchall()
-        return rows
-
-
 def get_listing_by_id(listing_id):
     with closing(get_connection()) as connection:
         cursor = connection.cursor()

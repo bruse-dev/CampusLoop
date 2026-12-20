@@ -7,7 +7,6 @@ from datetime import datetime
 from app.listings.repository import get_listing_by_id
 from app.listings.repository import get_listings_by_owner
 from app.listings.repository import get_listings_for_college
-from app.listings.repository import get_listings_from_other_colleges
 from app.listings.repository import complete_listing
 from app.listings.repository import insert_listing
 from app.listings.repository import reserve_listing_if_available
@@ -19,10 +18,6 @@ CONDITION_NAMES = ['New', 'Like new', 'Good', 'Fair']
 
 def get_discover_listings(college_id, search_text):
     return get_listings_for_college(college_id, search_text)
-
-
-def get_other_college_listings(college_id, search_text):
-    return get_listings_from_other_colleges(college_id, search_text)
 
 
 def get_listing(listing_id):

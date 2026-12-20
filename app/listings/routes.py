@@ -15,7 +15,7 @@ from app.listings.cards import (build_availability_line, build_category_options,
                                 get_icon_for_category)
 from app.listings.service import (check_listing_form, create_listing,
                                   get_discover_listings, get_listing,
-                                  get_my_listings, get_other_college_listings)
+                                  get_my_listings)
 from app.web.render import (build_csrf_input, is_valid_csrf, is_valid_id,
                             render)
 
@@ -111,12 +111,7 @@ def register_routes(app):
                 cards = '<p class="empty-message">No listings match your search.</p>'
             else:
                 cards = '<p class="empty-message">No listings yet.</p>'
-        other_listings = get_other_college_listings(user["college_id"], search_text)
-        other_cards = build_listing_cards(other_listings)
-        other_college_section = ""
-        if other_cards != "":
-            other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
-        return render("discover", search_text=escape(search_text), listing_cards=cards, other_college_section=other_college_section)
+        return render("discover", search_text=escape(search_text), listing_cards=cards)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
