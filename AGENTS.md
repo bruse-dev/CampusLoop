@@ -67,7 +67,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `app/listings/service.py`: `get_discover_listings(college_id, search_text)`, `get_listing(listing_id)`, `get_my_listings(owner_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
-- `app/web/render.py`: `render(page_name, **tokens)`
+- `app/web/render.py`: `render(page_name, **tokens)`, `noindex_response(response)`
 
 ## Statuses
 - **Listing:** `available`, `reserved`, `completed`

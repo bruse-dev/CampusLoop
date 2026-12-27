@@ -8,7 +8,7 @@ from app.auth.service import get_current_user
 from app.transactions.cards import build_record_boxes
 from app.transactions.service import (confirm_completion, express_interest,
                                       get_my_records, mark_handed_over)
-from app.web.render import is_valid_csrf, is_valid_id, render
+from app.web.render import is_valid_csrf, is_valid_id, noindex_response, render
 
 
 def register_routes(app):
@@ -41,7 +41,7 @@ def register_routes(app):
             owner_boxes = '<p class="empty-message">No records as owner yet.</p>'
         if recipient_boxes == '':
             recipient_boxes = '<p class="empty-message">No records as recipient yet.</p>'
-        return render('my_records', page_title='My transaction records — CampusLoop', page_description='Track handover and completion of your buy and rent agreements.', owner_records=owner_boxes, recipient_records=recipient_boxes)
+        return noindex_response(render('my_records', page_title='My transaction records — CampusLoop', page_description='Track handover and completion of your buy and rent agreements.', owner_records=owner_boxes, recipient_records=recipient_boxes))
 
     @app.post('/records/<int:record_id>/handed-over')
     def handed_over_action(record_id):

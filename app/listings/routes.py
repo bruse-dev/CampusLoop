@@ -17,7 +17,7 @@ from app.listings.service import (check_listing_form, create_listing,
                                   get_discover_listings, get_listing,
                                   get_my_listings, get_other_college_listings)
 from app.web.render import (build_csrf_input, is_valid_csrf, is_valid_id,
-                            render)
+                            noindex_response, render)
 
 FORM_SESSION_KEY = 'listing_form_values'
 
@@ -160,7 +160,7 @@ def register_routes(app):
         mode = request.args.get("mode", "")
         if mode in ['sell', 'rent']:
             values['mode'] = mode
-        return render("listing_form", page_title="Sell or rent an item — CampusLoop", page_description="Create a listing to sell or rent an item to students in your college.", **build_listing_form_tokens(values))
+        return noindex_response(render("listing_form", page_title="Sell or rent an item — CampusLoop", page_description="Create a listing to sell or rent an item to students in your college.", **build_listing_form_tokens(values)))
 
     @app.post("/listings/create")
     def create_listing_page():
@@ -207,7 +207,7 @@ def register_routes(app):
             reserved_message = '<p class="empty-message">No reserved listings.</p>'
         if completed_cards == "":
             completed_message = '<p class="empty-message">No completed listings.</p>'
-        return render(
+        return noindex_response(render(
             "my_listings",
             page_title="My listings — CampusLoop",
             page_description="View your available, reserved and completed listings.",
@@ -217,4 +217,4 @@ def register_routes(app):
             active_empty_message=active_message,
             reserved_empty_message=reserved_message,
             completed_empty_message=completed_message,
-        )
+        ))

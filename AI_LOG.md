@@ -60,3 +60,4 @@
 - 2026-12-27: C10 (issues 8 and 9): replaced vague "Back to Discover" links with "Back to campus listings", fixed heading levels on home, discover and listing_form, added .feature h2 sizing, updated AGENTS.md and check_flow.py.
 - 2026-12-27: C11 (issues 10 and 11): added canonical_url default in app/web/render.py, canonical and Open Graph/Twitter tags to all full pages, /discover canonical for search URLs, updated AGENTS.md and check_flow.py.
 - 2026-12-27: C12 (issue 12): added GET /robots.txt and GET /sitemap.xml in app/web/routes.py with escaped host URLs, updated AGENTS.md, EXPLAIN.md and check_flow.py.
+- 2026-12-27: C13 (issues 4 and 13): added noindex_response() in app/web/render.py and applied it to /profiles, /listings/new, /my-listings and /my-records; added plain-HTML microdata to listing_detail.html; updated AGENTS.md, TO-DO-LIST.md and check_flow.py.

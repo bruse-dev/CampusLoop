@@ -9,7 +9,7 @@ from flask import flash, redirect, request
 from app.auth.service import get_profiles_for_picker, sign_in_user, sign_out_user
 from app.config import DEMO_COLLEGE_ID
 from app.users.repository import get_user_by_id
-from app.web.render import build_csrf_input, is_valid_csrf, is_valid_id, render
+from app.web.render import build_csrf_input, is_valid_csrf, is_valid_id, noindex_response, render
 
 
 def register_routes(app):
@@ -25,7 +25,7 @@ def register_routes(app):
             buttons = buttons + '</form>'
         if buttons == '':
             buttons = '<p class="empty-message">No profiles yet.</p>'
-        return render('profile_picker', page_title='Pick your profile — CampusLoop', page_description='Choose a student profile to use the CampusLoop demo.', profile_buttons=buttons)
+        return noindex_response(render('profile_picker', page_title='Pick your profile — CampusLoop', page_description='Choose a student profile to use the CampusLoop demo.', profile_buttons=buttons))
 
     @app.post('/profiles/choose')
     def choose_profile():

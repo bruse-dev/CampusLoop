@@ -49,6 +49,8 @@ Keep the backend validation in `check_listing_form()` / `create_listing()` as th
 
 ## 4. Private/demo pages are not marked `noindex`
 
+**RESOLVED 2026-12-27:** `noindex_response()` adds `X-Robots-Tag: noindex, nofollow` to `/profiles`, `/listings/new`, `/my-listings`, and `/my-records`; `/robots.txt` also disallows those routes and the POST action routes.
+
 **Where:** private pages such as `/profiles`, `/discover`, `/listings/<id>`, `/listings/new`, `/my-listings`, and `/my-records`.
 
 **Observed:** These pages depend on signed-in session state and are not useful public search results. There is no robots meta tag or response header controlling indexing.
@@ -130,6 +132,8 @@ It does not look like a clear marker/toggle, and its purpose is not visually con
 **Needed change (later):** Add `/robots.txt` and `/sitemap.xml` only if public, indexable pages exist. The sitemap should include only public URLs that should be indexed. This may require updating the fixed route table.
 
 ### 13. Structured data needs a spec decision; avoid JSON-LD for now
+
+**RESOLVED 2026-12-27:** listing detail uses plain-HTML microdata (`itemscope`/`itemtype` on the main detail box with `itemprop="name"` and `itemprop="description"`); no `<script>` or JSON-LD was added.
 
 **Where:** listing detail pages.
 

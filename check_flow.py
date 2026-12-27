@@ -62,6 +62,12 @@ def main():
     check('Scientific calculator' in body_of(recipient, '/discover'), 'c. discover shows listing')
     discover_page = body_of(recipient, '/discover')
     check('<title>Discover listings — CampusLoop</title>' in discover_page and 'name="description"' in discover_page, 'c2. discover has a page title and description')
+    check(recipient.get('/discover').headers.get('X-Robots-Tag') is None, 'c3. discover stays indexable')
+    detail_page = body_of(recipient, '/listings/1')
+    check('itemscope itemtype="https://schema.org/Product"' in detail_page and 'itemprop="name"' in detail_page and 'itemprop="description"' in detail_page, 'c4. listing detail carries plain-HTML microdata')
+    private_paths = ['/profiles', '/listings/new', '/my-listings', '/my-records']
+    private_headers = [recipient.get(path).headers.get('X-Robots-Tag') for path in private_paths]
+    check(all(tag == 'noindex, nofollow' for tag in private_headers), 'c5. private pages send noindex, nofollow')
     search_body = recipient.get('/discover', query_string={'search': 'calculator'}).get_data(as_text=True)
     check('Scientific calculator' in search_body and 'LAN cable' not in search_body, 'd. search filters listings')
     check('<link rel="canonical" href="/discover">' in search_body and '<meta property="og:title" content="Discover listings — CampusLoop">' in search_body and '<meta name="twitter:card" content="summary">' in search_body, 'd2. search results canonicalise to /discover and carry social metadata')

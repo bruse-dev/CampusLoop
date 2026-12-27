@@ -8,6 +8,7 @@ import secrets
 
 from flask import get_flashed_messages
 from flask import request
+from flask import Response
 from flask import session
 
 from app.auth.service import get_current_user
@@ -78,6 +79,10 @@ def get_csrf_token():
 
 def build_csrf_input():
     return '<input type="hidden" name="csrf_token" value="' + escape(get_csrf_token()) + '">'
+
+
+def noindex_response(html):
+    return Response(html, headers={'X-Robots-Tag': 'noindex, nofollow'})
 
 
 def is_valid_csrf(form):
