@@ -51,6 +51,7 @@
   border-radius: 10px;
   padding: 16px;
 }
+.feature h2 { font-size: 18px; }
 
 /* Boxes on the listing detail page */
 .detail-box {

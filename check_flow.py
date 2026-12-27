@@ -87,6 +87,7 @@ def main():
     check(missing_listing.status_code == 404 and 'Listing not found' in missing_listing.get_data(as_text=True), 'j3. missing listing returns a real 404')
     unknown_route = recipient.get('/no-such-page')
     check(unknown_route.status_code == 404 and 'Page not found' in unknown_route.get_data(as_text=True) and 'CampusLoop' in unknown_route.get_data(as_text=True), 'j4. unknown routes show the styled 404 page')
+    check('Back to campus listings' in missing_listing.get_data(as_text=True) and '<h1>Listing not found</h1>' in missing_listing.get_data(as_text=True), 'j5. not found page has descriptive link and one h1')
 
     check(sign_in(owner, 2).status_code == 302, 'k. wrong owner signs in')
     owner_token = get_csrf_token(owner, '/my-records')
@@ -157,6 +158,7 @@ def check_home_and_logout():
     home = app.test_client().get('/')
     check(home.status_code == 200 and 'CampusLoop' in home.get_data(as_text=True), 'z1. home page loads without signing in')
     check('<title>CampusLoop — Home</title>' in home.get_data(as_text=True) and 'name="description"' in home.get_data(as_text=True), 'z1b. home has a page title and description')
+    check(home.get_data(as_text=True).count('<h1>') == 1 and '<h2>1. Browse</h2>' in home.get_data(as_text=True), 'z1c. home heading hierarchy has h1 then h2')
     client = sign_in_new_client(1)
     client.post('/profiles/logout', data={})
     check(client.get('/discover').status_code == 200, 'z2. logout needs a CSRF token')

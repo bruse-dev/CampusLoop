@@ -83,7 +83,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `my_listings`: `page_title`, `page_description`, `active_listings`, `reserved_listings`, `completed_listings`, `active_empty_message`, `reserved_empty_message`, `completed_empty_message`
 - `my_records`: `page_title`, `page_description`, `owner_records`, `recipient_records`
 
-Every full page has the standard skeleton and puts `{{header}}` first inside `<body>`. Pages hold tokens only: no loops, no logic, except the small mode-field script in `app/web/pages/listing_form.html`.
+Every full page has the standard skeleton and puts `{{header}}` first inside `<body>`. Pages hold tokens only: no loops, no logic, except the small mode-field script in `app/web/pages/listing_form.html`. Each full page has one `<h1>`, `<h2>` for sections, and `<h3>` only under those sections; link text describes its destination.
 Text tokens are escaped by the route. Tokens that hold HTML (cards, badges, options, buttons, logout form) are built in Python, with `escape()` on every user value.
 
 ## CSS classes (exact names)
