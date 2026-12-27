@@ -48,3 +48,4 @@
 - 2026-12-18: STEP U3: added page-subtitle on discover.html; restructured listing_detail.html into detail-header, detail-list and interest-box blocks with the back link at the top; added four form-heading headings in listing_form.html; wrapped the status sections in my_listings.html and the record sections in my_records.html.
 - 2026-12-19: Added UI integrity/design scan findings (issues 14-22) to TO-DO-LIST.md; URGENT_CHANGES.md no longer exists (renamed earlier to TO-DO-LIST.md).
 - 2026-12-27: Added a Commit plan section (C0-C13) to TO-DO-LIST.md with steady checkpoints for the pending issues; no source files changed.
+- 2026-12-27: C1 (issue 14): deleted orphan app/web/pages/login.html and app/web/pages/signup.html, which posted to missing /login and /signup routes without CSRF tokens.
