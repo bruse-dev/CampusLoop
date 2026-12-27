@@ -175,6 +175,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 
 ### 15. Listing form default mode shows the wrong field set
 
+**RESOLVED 2026-12-27:** `updateModeFields()` now hides and disables both mode field sets until `sell` or `rent` is selected.
+
 **Where:** `app/web/pages/listing_form.html`.
 
 **Observed:** `updateModeFields()` treats any mode other than `sell` as rent. On first load the mode is `""` ("Choose sell or rent"), so the page shows rent-only fields (rent per hour, deposit, rent dates) while sell price is hidden/disabled. The visible select state and visible fields are inconsistent until the user changes mode.
@@ -182,6 +184,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 **Needed change (later):** Make the initial/default state neutral or explicitly aligned with the selected mode, while keeping the existing allowed JS exception and server-side validation as the source of truth.
 
 ### 16. Status/type labels are inconsistent and raw
+
+**RESOLVED 2026-12-27:** listing cards use `format_status()` and record boxes use `format_record_type()` / `format_record_status()` for readable labels.
 
 **Where:** `app/listings/cards.py`, `app/listings/routes.py`, `app/transactions/cards.py`.
 
@@ -191,13 +195,17 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 
 ### 17. Discover search label/layout is awkward
 
-**Where:** `app/web/pages/discover.html`, `app/static/css/forms.css`.
+**RESOLVED 2026-12-27:** the accessible search label is visually hidden with `.search-label` in `app/static/css/style.css`.
+
+**Where:** `app/web/pages/discover.html`, `app/static/css/style.css`.
 
 **Observed:** The search form has a visible `<label>Search by title</label>` inside `.search-row` (a flex row) and also uses the same text as placeholder. `.search-row` has no label styling, so the label competes with the input/button and crowds the layout.
 
 **Needed change (later):** Keep an accessible label, but style it appropriately (or visually hide it) so the search row layout stays clean and non-redundant.
 
 ### 18. Empty-state messages are rendered inside card grids
+
+**RESOLVED 2026-12-27:** empty-state messages now use dedicated tokens rendered outside `.card-grid` on discover and my-listings.
 
 **Where:** `app/web/pages/discover.html`, `app/web/pages/my_listings.html`, `app/listings/routes.py`.
 
@@ -207,6 +215,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 
 ### 19. Rent interest form copy/validation cues are slightly misleading
 
+**RESOLVED 2026-12-27:** `build_interest_section()` uses context-aware rent copy and marks rent start/end as `required`.
+
 **Where:** `app/listings/routes.py` (`build_interest_section`), `app/web/pages/interest_form.html`.
 
 **Observed:** For rent listings the form says "Rent start and end are needed only if you choose Rent." even though the user is already on a rent listing. Rent start/end inputs also lack `required`, so browser feedback is weaker than the server-side validation.
@@ -214,6 +224,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 **Needed change (later):** Make the rent-only copy context-aware and align browser cues with the existing server validation rules.
 
 ### 20. Listing form uses inline styles for negotiable control
+
+**RESOLVED 2026-12-27:** presentation rules live in `.negotiable-row` in `app/static/css/style.css`, and the negotiable badge token no longer carries an inline style.
 
 **Where:** `app/web/pages/listing_form.html`.
 
@@ -223,6 +235,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 
 ### 21. No styled global 404 for unknown routes
 
+**RESOLVED 2026-12-27:** `register_error_handler(404, ...)` in `app/web/routes.py` renders the styled `not_found.html` skeleton with HTTP 404.
+
 **Where:** app route handling (no global 404 handler); `app/web/pages/not_found.html` is used only for missing listing detail.
 
 **Observed:** Unknown routes fall back to Flask's default unstyled 404 page, which is off-brand and inconsistent with the rest of the UI.
@@ -230,6 +244,8 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 **Needed change (later):** Add a styled global 404 page/handler that fits the existing page skeleton and navigation.
 
 ### 22. Detail page emits empty deposit/availability lines
+
+**RESOLVED 2026-12-27:** `build_deposit_line()` and `build_availability_line()` carry their own line breaks and are placed inline in `listing_detail.html`, so empty rows leave no gap.
 
 **Where:** `app/web/pages/listing_detail.html`, `app/listings/cards.py`.
 

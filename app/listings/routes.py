@@ -70,7 +70,7 @@ def build_listing_form_tokens(values):
     tokens['deposit_value'] = escape(values.get('deposit_amount', ''))
     tokens['condition_options'] = build_condition_options(values.get('condition', ''))
     tokens['pickup_area_value'] = escape(values.get('pickup_area', ''))
-    tokens['negotiable_label'] = '<span class="badge badge-negotiable" style="font-size: 16px;">Price Negotiable</span>'
+    tokens['negotiable_label'] = '<span class="badge badge-negotiable">Price Negotiable</span>'
     tokens['negotiable_checked'] = ''
     if values.get('negotiable', '') == 'yes':
         tokens['negotiable_checked'] = ' checked'
