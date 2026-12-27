@@ -50,3 +50,4 @@
 - 2026-12-27: Added a Commit plan section (C0-C13) to TO-DO-LIST.md with steady checkpoints for the pending issues; no source files changed.
 - 2026-12-27: C1 (issue 14): deleted orphan app/web/pages/login.html and app/web/pages/signup.html, which posted to missing /login and /signup routes without CSRF tokens.
 - 2026-12-27: C2 (issues 15 and 20): made listing_form.html hide and disable both mode field sets until sell or rent is chosen, and moved the negotiable row inline styles into the .negotiable-row class in forms.css.
+- 2026-12-27: C3 (issue 17): visually hid the accessible search label on discover.html with .search-label in forms.css so the search row is clean and non-redundant.
