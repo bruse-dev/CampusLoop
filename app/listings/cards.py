@@ -85,7 +85,7 @@ def build_listing_cards(listings):
         condition = escape(listing["condition"])
         mode_text = build_mode_text(listing)
         price_text = build_price_text(listing)
-        status = escape(listing["status"])
+        status = format_status(listing["status"])
         card = '<a class="card" href="/listings/' + str(listing["id"]) + '">'
         card = card + '<div class="card-icon">' + icon + '</div>'
         card = card + '<h3 class="card-title">' + title + '</h3>'

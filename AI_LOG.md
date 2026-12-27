@@ -53,3 +53,4 @@
 - 2026-12-27: C3 (issue 17): visually hid the accessible search label on discover.html with .search-label in forms.css so the search row is clean and non-redundant.
 - 2026-12-27: C4 (issue 18): moved empty-state messages out of card grids on discover.html and my_listings.html into dedicated tokens built in app/listings/routes.py; updated AGENTS.md token lists.
 - 2026-12-27: C5 (issue 19): made rent interest copy in app/listings/routes.py context-aware and added required to the rent start and end inputs.
+- 2026-12-27: C6 (issue 16): used format_status on listing cards and added format_record_type/format_record_status in app/transactions/cards.py for readable labels; updated check_flow.py z5.

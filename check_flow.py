@@ -170,7 +170,7 @@ def check_missing_csrf_on_posts():
     owner = sign_in_new_client(5)
     owner.post('/records/1/handed-over', data={})
     owner_page = body_of(owner, '/my-records')
-    check('Invalid request. Please try again.' in owner_page and 'Status: interested' in owner_page, 'z5. handover needs a CSRF token')
+    check('Invalid request. Please try again.' in owner_page and 'Status: Interested' in owner_page, 'z5. handover needs a CSRF token')
     owner.post('/records/1/handed-over', data={'csrf_token': get_csrf_token(owner, '/my-records')})
     recipient.post('/records/1/confirm', data={})
     recipient_page = body_of(recipient, '/my-records')

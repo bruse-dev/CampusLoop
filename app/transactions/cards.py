@@ -7,6 +7,24 @@ from html import escape
 from app.web.render import build_csrf_input
 
 
+def format_record_type(text):
+    if text == 'buy':
+        return 'Buy'
+    if text == 'rent':
+        return 'Rent'
+    return escape(text)
+
+
+def format_record_status(text):
+    if text == 'interested':
+        return 'Interested'
+    if text == 'handed_over':
+        return 'Handed over'
+    if text == 'completed':
+        return 'Completed'
+    return escape(text)
+
+
 def build_action_buttons(record, viewer_id):
     record_id = str(record['id'])
     csrf_input = build_csrf_input()
@@ -45,7 +63,7 @@ def build_record_boxes(records, viewer_id):
             recipient_confirmed = 'yes'
         html = html + '<div class="record-box">'
         html = html + '<h3 class="record-heading">' + escape(record['listing_title']) + '</h3>'
-        html = html + '<p>Type: ' + escape(record['type']) + ' · Quantity: ' + escape(str(record['quantity'])) + ' · Price: ₹' + str(record['agreed_price']) + ' · Status: ' + escape(record['status']) + '</p> '
+        html = html + '<p>Type: ' + format_record_type(record['type']) + ' · Quantity: ' + escape(str(record['quantity'])) + ' · Price: ₹' + str(record['agreed_price']) + ' · Status: ' + format_record_status(record['status']) + '</p> '
         html = html + '<p>Owner: ' + escape(record['owner_name']) + ' (' + escape(record['owner_email']) + ') · Recipient: ' + escape(record['recipient_name']) + ' (' + escape(record['recipient_email']) + ')</p>'
         html = html + rent_line
         html = html + '<p>Owner confirmed: ' + owner_confirmed + ' · Recipient confirmed: ' + recipient_confirmed + '</p>'
