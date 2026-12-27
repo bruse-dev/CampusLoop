@@ -58,7 +58,7 @@ def build_deposit_line(listing):
     amount = listing['deposit_amount_recorded']
     if amount == 0:
         return ''
-    return '<p><b>Deposit (information only):</b> ₹' + str(amount) + '</p>'
+    return '\n  <p><b>Deposit (information only):</b> ₹' + str(amount) + '</p>'
 
 
 def build_availability_line(listing):
@@ -68,7 +68,7 @@ def build_availability_line(listing):
         return ''
     start_text = format_datetime(listing['available_from'])
     end_text = format_datetime(listing['available_to'])
-    return '<p><b>Available:</b> ' + start_text + ' to ' + end_text + '</p>'
+    return '\n  <p><b>Available:</b> ' + start_text + ' to ' + end_text + '</p>'
 
 
 def build_negotiable_badge(listing):

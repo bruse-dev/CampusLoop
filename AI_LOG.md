@@ -54,3 +54,4 @@
 - 2026-12-27: C4 (issue 18): moved empty-state messages out of card grids on discover.html and my_listings.html into dedicated tokens built in app/listings/routes.py; updated AGENTS.md token lists.
 - 2026-12-27: C5 (issue 19): made rent interest copy in app/listings/routes.py context-aware and added required to the rent start and end inputs.
 - 2026-12-27: C6 (issue 16): used format_status on listing cards and added format_record_type/format_record_status in app/transactions/cards.py for readable labels; updated check_flow.py z5.
+- 2026-12-27: C7 (issue 22): build_deposit_line and build_availability_line in app/listings/cards.py now carry their own indentation and line break, and listing_detail.html places the tokens inline so empty rows leave no blank lines.
