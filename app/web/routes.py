@@ -1,5 +1,5 @@
 # app/web/routes.py
-# Serves the home page, crawler files, and the styled 404 page.
+# Serves the home page, health status, crawler files, and the styled 404 page.
 # Called by: app/__init__.py
 from html import escape
 
@@ -12,6 +12,10 @@ def register_routes(app):
     @app.get('/')
     def home_page():
         return render('home', page_title='CampusLoop — Home', page_description='Buy, sell or rent items inside your college. CampusLoop only records agreements between students.')
+
+    @app.get('/health')
+    def health_check():
+        return Response('ok\n', mimetype='text/plain')
 
     @app.get('/robots.txt')
     def robots_txt():

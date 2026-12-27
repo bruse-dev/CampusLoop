@@ -101,7 +101,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `GET /sitemap.xml` — public URL list (B, `app/web/routes.py`)
 - Unknown routes — styled `not_found` page with HTTP 404 (B, `app/web/routes.py`)
 
-Planned deployability route: `GET /health` (A/C).
+- `GET /health` — plain-text status check (C, `app/web/routes.py`)
 
 ## Functions other people call (exact names)
 

@@ -48,6 +48,8 @@ def main():
     check(app.test_client().get('/discover').status_code == 302, 'a. discover redirects when not signed in')
     check(app.test_client().get('/login').status_code == 404, 'a2. password login route is gone')
     check(app.test_client().get('/signup').status_code == 404, 'a3. password signup route is gone')
+    health = app.test_client().get('/health')
+    check(health.status_code == 200 and health.get_data(as_text=True).strip() == 'ok', 'a6. health endpoint reports ok')
 
     forged_token = get_csrf_token(forged, '/profiles')
     forged.post('/profiles/choose', data={'csrf_token': forged_token, 'user_id': '999999999'})

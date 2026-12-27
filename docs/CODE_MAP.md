@@ -7,7 +7,7 @@
 - `app/users/repository.py`: Reads demo users for the picker and current-user lookup.
 - `app/listings/`: Listing SQL, validation, creation, card/display helpers, and listing routes.
 - `app/transactions/`: Interest records, guarded status updates, display helpers, and transaction routes.
-- `app/web/`: Page rendering, shared CSRF/numeric helpers, current-user header state with logout form, and the home route.
+- `app/web/`: Page rendering, shared CSRF/numeric helpers, current-user header state with logout form, `/`, `/health`, crawler files, and the 404 handler.
 - `app/web/pages/`: Plain HTML pages and fragments with `{{tokens}}` only.
 - `app/static/css/`: One hand-written stylesheet (`style.css`) for base, layout, card and form styles.
 - `app/seed/`: Rebuilds the database with three colleges, five users, and six listings.
