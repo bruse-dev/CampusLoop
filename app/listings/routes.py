@@ -125,10 +125,10 @@ def register_routes(app):
         if user is None:
             return redirect("/profiles")
         if not is_valid_id(listing_id):
-            return render("not_found"), 404
+            return render("not_found", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
         listing = get_listing(listing_id)
         if listing is None:
-            return render("not_found"), 404
+            return render("not_found", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
         return render(
             "listing_detail",
             listing_icon=get_icon_for_category(listing["category"]),

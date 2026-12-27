@@ -83,6 +83,8 @@ def main():
 
     missing_listing = recipient.get('/listings/999999')
     check(missing_listing.status_code == 404 and 'Listing not found' in missing_listing.get_data(as_text=True), 'j3. missing listing returns a real 404')
+    unknown_route = recipient.get('/no-such-page')
+    check(unknown_route.status_code == 404 and 'Page not found' in unknown_route.get_data(as_text=True) and 'CampusLoop' in unknown_route.get_data(as_text=True), 'j4. unknown routes show the styled 404 page')
 
     check(sign_in(owner, 2).status_code == 302, 'k. wrong owner signs in')
     owner_token = get_csrf_token(owner, '/my-records')

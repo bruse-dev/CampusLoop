@@ -56,6 +56,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `GET /my-records` — (C)
 - `POST /records/<id>/handed-over` — (C)
 - `POST /records/<id>/confirm` — (C)
+- Unknown routes — styled `not_found` page with HTTP 404 (B, `app/web/routes.py`)
 
 ## Functions other people call (exact names)
 - `app/db.py`: `get_connection()`, `create_tables()`
@@ -78,7 +79,7 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `listing_detail`: `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
 - `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`
 - `listing_form`: `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_label`, `negotiable_checked`, `available_from_value`, `available_to_value`
-- `not_found`: none
+- `not_found`: `not_found_title`, `not_found_message`
 - `my_listings`: `active_listings`, `reserved_listings`, `completed_listings`, `active_empty_message`, `reserved_empty_message`, `completed_empty_message`
 - `my_records`: `owner_records`, `recipient_records`
 
