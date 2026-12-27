@@ -49,3 +49,4 @@
 - 2026-12-19: Added UI integrity/design scan findings (issues 14-22) to TO-DO-LIST.md; URGENT_CHANGES.md no longer exists (renamed earlier to TO-DO-LIST.md).
 - 2026-12-27: Added a Commit plan section (C0-C13) to TO-DO-LIST.md with steady checkpoints for the pending issues; no source files changed.
 - 2026-12-27: C1 (issue 14): deleted orphan app/web/pages/login.html and app/web/pages/signup.html, which posted to missing /login and /signup routes without CSRF tokens.
+- 2026-12-27: C2 (issues 15 and 20): made listing_form.html hide and disable both mode field sets until sell or rent is chosen, and moved the negotiable row inline styles into the .negotiable-row class in forms.css.

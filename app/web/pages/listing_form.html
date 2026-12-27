@@ -34,34 +34,23 @@
   <h2 class="form-heading">Condition, pickup and negotiation</h2>
   <div class="form-row"><label for="condition">Condition</label><select id="condition" name="condition" required>{{condition_options}}</select></div>
   <div class="form-row"><label for="pickup_area">Pickup area</label><input type="text" id="pickup_area" name="pickup_area" value="{{pickup_area_value}}" required></div>
-  <div class="form-row" style="font-size: 16px;"><label for="negotiable" style="display: inline; margin-right: 4px;">{{negotiable_label}}</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"{{negotiable_checked}}></div>
+  <div class="form-row negotiable-row"><label for="negotiable">{{negotiable_label}}</label><input type="checkbox" id="negotiable" name="negotiable" value="yes"{{negotiable_checked}}></div>
   <button class="button" type="submit">Publish listing</button>
 </form>
 <script>
 function updateModeFields() {
   var mode = document.getElementById('mode').value;
-  var sellFields = document.getElementById('sell-fields');
-  var rentFields = document.getElementById('rent-fields');
-  var sellInputs = sellFields.getElementsByTagName('input');
-  var rentInputs = rentFields.getElementsByTagName('input');
+  var groups = [document.getElementById('sell-fields'), document.getElementById('rent-fields')];
   var index;
-  if (mode === 'sell') {
-    sellFields.hidden = false;
-    rentFields.hidden = true;
-    for (index = 0; index < sellInputs.length; index++) {
-      sellInputs[index].disabled = false;
-    }
-    for (index = 0; index < rentInputs.length; index++) {
-      rentInputs[index].disabled = true;
-    }
-  } else {
-    sellFields.hidden = true;
-    rentFields.hidden = false;
-    for (index = 0; index < sellInputs.length; index++) {
-      sellInputs[index].disabled = true;
-    }
-    for (index = 0; index < rentInputs.length; index++) {
-      rentInputs[index].disabled = false;
+  var inputIndex;
+  var inputs;
+  var visible;
+  for (index = 0; index < groups.length; index++) {
+    visible = (index === 0 && mode === 'sell') || (index === 1 && mode === 'rent');
+    groups[index].hidden = !visible;
+    inputs = groups[index].getElementsByTagName('input');
+    for (inputIndex = 0; inputIndex < inputs.length; inputIndex++) {
+      inputs[inputIndex].disabled = !visible;
     }
   }
 }

@@ -40,6 +40,8 @@
   border-color: #2f4ac0;
 }
 .form-row input[type=checkbox] { width: auto; margin-right: 6px; }
+.negotiable-row { font-size: 16px; }
+.negotiable-row label { display: inline; margin-right: 4px; }
 
 /* Big submit button inside the big forms */
 .form-box .button { width: 100%; padding: 14px; font-size: 18px; }
