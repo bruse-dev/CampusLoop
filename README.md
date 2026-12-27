@@ -21,4 +21,4 @@ Open http://127.0.0.1:5000 and choose a profile from `/profiles`.
 
 ## Check
 
-Run `python check_flow.py` to test the app, and `python _doc_check.py` to confirm these notes still match the code. This reseeds the demo database and exercises sign-in, search, interest, handover, confirmation, and validation cases.
+Run `python -m tests.check_flow` to test the app, `python tests/_doc_check.py` to confirm these notes still match the code, and `python tests/_phase_check.py 7` to confirm the cleanup checks. This reseeds the demo database and exercises sign-in, search, interest, handover, confirmation, and validation cases.

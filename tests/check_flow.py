@@ -1,7 +1,7 @@
-# check_flow.py
+# tests/check_flow.py
 # Runs the whole profile-picker buy and rent flow with Flask test clients,
 # then extra checks for logout, CSRF, record rules, double reservation and form rules.
-# Run with: python check_flow.py
+# Run with: python -m tests.check_flow
 
 import re
 import sys

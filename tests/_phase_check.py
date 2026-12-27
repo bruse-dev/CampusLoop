@@ -1,6 +1,6 @@
-# _phase_check.py
+# tests/_phase_check.py
 # Checks that cleanup phases 1 to N were done correctly. It changes nothing.
-# Run from the project root: python _phase_check.py 3   (phase ids: 1, 1b, 2, 3, 4, 5, 6, 7)
+# Run from the project root: python tests/_phase_check.py 3   (phase ids: 1, 1b, 2, 3, 4, 5, 6, 7)
 # Phase N includes every check of the earlier phases, so an old phase cannot be undone by a later one.
 # Prints one PASS or FAIL line per check, then PHASE N OK or PHASE N FAILED (exit code 1).
 
@@ -24,8 +24,8 @@ def source_files(extensions):
             if os.path.splitext(name)[1] in extensions:
                 found.append((folder + '/' + name).replace('\\', '/'))
     if '.py' in extensions:
-        found.append('check_flow.py')
-        found.append('show_page.py')
+        found.append('tests/check_flow.py')
+        found.append('tests/show_page.py')
     return sorted(found)
 
 
@@ -128,7 +128,7 @@ def phase_6():
 
 
 def phase_7():
-    todo = read_text('TO-DO-LIST.md')
+    todo = read_text('docs/TO-DO-LIST.md')
     sections = {}
     current = None
     for line in todo.split('\n'):
@@ -139,13 +139,13 @@ def phase_7():
         elif current is not None:
             sections[current] = sections[current] + line + '\n'
     for number in [4, 6, 7, 8, 9, 10, 11, 12, 13]:
-        record(number in sections and 'OUT OF SCOPE' in sections[number], 'TO-DO-LIST.md item ' + str(number) + ' is marked OUT OF SCOPE')
-    record(14 in sections and 'RESOLVED' in sections[14], 'TO-DO-LIST.md item 14 is marked RESOLVED')
+        record(number in sections and 'OUT OF SCOPE' in sections[number], 'docs/TO-DO-LIST.md item ' + str(number) + ' is marked OUT OF SCOPE')
+    record(14 in sections and 'RESOLVED' in sections[14], 'docs/TO-DO-LIST.md item 14 is marked RESOLVED')
     text_must_be_present('AGENTS.md', "own feature's repository")
     text_must_be_present('AGENTS.md', 'closing(')
-    text_must_be_present('README.md', '_doc_check.py')
-    done = os.popen(sys.executable + ' _doc_check.py').read()
-    record('OK: documents match the code' in done, '_doc_check.py reports OK')
+    text_must_be_present('README.md', 'tests/_doc_check.py')
+    done = os.popen(sys.executable + ' tests/_doc_check.py').read()
+    record('OK: documents match the code' in done, 'tests/_doc_check.py reports OK')
     if 'OK: documents match the code' not in done:
         print(done)
 
@@ -158,7 +158,7 @@ def main():
     for phase_id, function in PHASES:
         ids.append(phase_id)
     if len(sys.argv) != 2 or sys.argv[1] not in ids:
-        print('Usage: python _phase_check.py <phase: ' + ', '.join(ids) + '>')
+        print('Usage: python tests/_phase_check.py <phase: ' + ', '.join(ids) + '>')
         return 1
     last = sys.argv[1]
     for phase_id, function in PHASES:

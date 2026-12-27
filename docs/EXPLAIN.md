@@ -116,8 +116,8 @@ breaks if removed: `app.seed` imports may fail.
 
 app/seed/run_seed.py
 purpose: Rebuilds the demo database and fills it with demo colleges, users, and listings.
-called by: The developer with `python -m app.seed.run_seed` and by `check_flow.py`.
-reads/writes: Deletes `campusloop.db`; writes the `colleges`, `users`, and `listings` tables.
+called by: The developer with `python -m app.seed.run_seed` and by `tests/check_flow.py`.
+reads/writes: Deletes `data/campusloop.db`; writes the `colleges`, `users`, and `listings` tables.
 breaks if removed: The demo database cannot be reset.
 
 app/web/__init__.py
@@ -128,7 +128,7 @@ breaks if removed: `app.web` imports may fail.
 
 app/web/render.py
 purpose: Reads HTML pages and fills tokens in a single safe pass, including header, signed-in logout form, CSRF, and flash values.
-called by: Every route module and `show_page.py`.
+called by: Every route module and `tests/show_page.py`.
 reads/writes: Reads HTML files, session, flash messages, and the current user.
 breaks if removed: No page can render.
 
@@ -204,14 +204,14 @@ called by: Every full page.
 reads/writes: None.
 breaks if removed: Pages lose their styling.
 
-show_page.py
+tests/show_page.py
 purpose: Prints a rendered page so remaining tokens are visible.
 called by: The developer from the command line.
 reads/writes: Reads a page through `render()`; writes UTF-8 text to the terminal.
 breaks if removed: Manual token inspection is unavailable.
 
-check_flow.py
+tests/check_flow.py
 purpose: Reseeds the database and checks the profile-picker flow plus negative/security cases.
-called by: The developer with `python check_flow.py`.
-reads/writes: Reseeds `campusloop.db`; reads Flask test-client responses; prints PASS/FAIL.
+called by: The developer with `python -m tests.check_flow`.
+reads/writes: Reseeds `data/campusloop.db`; reads Flask test-client responses; prints PASS/FAIL.
 breaks if removed: The automated end-to-end check is unavailable.

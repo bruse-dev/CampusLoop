@@ -1,14 +1,14 @@
-# _doc_check.py
-# Checks that README.md, CODE_MAP.md, EXPLAIN.md and AGENTS.md match the code.
-# It changes nothing. Run it from the project root: python _doc_check.py
+# tests/_doc_check.py
+# Checks that README.md, docs/CODE_MAP.md, docs/EXPLAIN.md and AGENTS.md match the code.
+# It changes nothing. Run it from the project root: python tests/_doc_check.py
 # It prints one line per problem, then OK or FAILED, and exits with 1 on FAILED.
-# TO-DO-LIST.md and AI_LOG.md are history files and are not checked for old words.
+# docs/TO-DO-LIST.md and docs/AI_LOG.md are history files and are not checked for old words.
 
 import os
 import re
 import sys
 
-DOC_FILES = ['README.md', 'CODE_MAP.md', 'EXPLAIN.md', 'AGENTS.md']
+DOC_FILES = ['README.md', 'docs/CODE_MAP.md', 'docs/EXPLAIN.md', 'AGENTS.md']
 OLD_WORDS = [
     'AUTH_PROVIDER', 'ProfilePickerAuth', 'AuthProvider', 'local_auth', 'auth/base',
     'other_college', 'From other colleges', 'other colleges', 'app/colleges',
@@ -25,7 +25,7 @@ def read_text(path):
 
 
 def files_on_disk():
-    found = ['show_page.py', 'check_flow.py']
+    found = ['tests/show_page.py', 'tests/check_flow.py']
     for folder, dirs, names in os.walk('app'):
         dirs[:] = [d for d in dirs if d != '__pycache__']
         for name in names:
@@ -42,18 +42,18 @@ def check_documents_exist():
 
 def check_explain_lists_every_file():
     documented = []
-    for line in read_text('EXPLAIN.md').split('\n'):
+    for line in read_text('docs/EXPLAIN.md').split('\n'):
         if re.match(r'^[A-Za-z0-9_./-]+\.(py|html|css)$', line.strip()):
             documented.append(line.strip())
     on_disk = files_on_disk()
     for path in on_disk:
         if path not in documented:
-            problems.append('EXPLAIN.md has no block for ' + path)
+            problems.append('docs/EXPLAIN.md has no block for ' + path)
     for path in documented:
         if path not in on_disk:
-            problems.append('EXPLAIN.md describes a file that does not exist: ' + path)
+            problems.append('docs/EXPLAIN.md describes a file that does not exist: ' + path)
     if len(documented) != len(set(documented)):
-        problems.append('EXPLAIN.md lists at least one file twice')
+        problems.append('docs/EXPLAIN.md lists at least one file twice')
 
 
 def check_paths_in_documents():

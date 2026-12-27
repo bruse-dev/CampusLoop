@@ -13,7 +13,7 @@ You are a typist. A human gives you numbered steps. Do exactly those steps.
    (a) files created or changed;
    (b) for each file 4 lines: purpose / called by / reads or writes / breaks if removed;
    (c) the check output. Then stop and wait.
-8. After every step, add a dated entry to `AI_LOG.md` recording what changed before printing the step report.
+8. After every step, add a dated entry to `docs/AI_LOG.md` recording what changed before printing the step report.
 
 ## Fixed stack
 Python 3, Flask, sqlite3 with visible SQL strings, plain HTML, hand-written CSS.
@@ -41,8 +41,8 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 
 ## Ownership
 - **Person A:** `app/__init__.py`, `app/config.py`, `app/db.py`, `app/users/`, `app/listings/`
-- **Person B:** `app/web/`, `app/static/`, `show_page.py`
-- **Person C:** `app/auth/`, `app/transactions/`, `app/seed/`, `check_flow.py`
+- **Person B:** `app/web/`, `app/static/`, `tests/show_page.py`
+- **Person C:** `app/auth/`, `app/transactions/`, `app/seed/`, `tests/check_flow.py`
 
 ## Routes
 - `GET /` — home (B, `app/web/routes.py`)

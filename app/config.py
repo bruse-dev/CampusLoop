@@ -5,6 +5,6 @@
 from pathlib import Path
 
 PROJECT_FOLDER = Path(__file__).parent.parent
-DATABASE_PATH = str(PROJECT_FOLDER / 'campusloop.db')
+DATABASE_PATH = str(PROJECT_FOLDER / 'data' / 'campusloop.db')
 SECRET_KEY = 'campusloop-demo-secret'
 DEMO_COLLEGE_ID = 1

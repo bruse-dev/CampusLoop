@@ -11,5 +11,8 @@
 - `app/web/pages/`: Plain HTML pages and fragments with `{{tokens}}` only.
 - `app/static/css/`: One hand-written stylesheet (`style.css`) for base, layout, card and form styles.
 - `app/seed/`: Rebuilds the database with three colleges, five users, and six listings.
-- `check_flow.py`: End-to-end profile-picker flow and negative/security checks.
-- `show_page.py`: Prints a rendered page to inspect its remaining tokens.
+- `docs/`: Project rules, history, code map, file explainer, and the to-do list.
+- `tests/`: End-to-end flow check, documentation check, cleanup phase check, and page token viewer.
+- `data/`: Local SQLite database files (`campusloop.db` and `warmup.db`).
+- `tests/check_flow.py`: End-to-end profile-picker flow and negative/security checks.
+- `tests/show_page.py`: Prints a rendered page to inspect its remaining tokens.
