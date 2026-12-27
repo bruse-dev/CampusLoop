@@ -86,10 +86,10 @@ def build_interest_section(listing, user):
         return '<p class="empty-message">This is your own listing.</p>'
     rent_fields = ''
     if listing["mode"] == 'rent':
-        rent_fields = '  <p>Rent start and end are needed only if you choose Rent.</p>\n'
+        rent_fields = '  <p>Choose the rent start and end within the available window.</p>\n'
         rent_fields = rent_fields + '  <p>Rent costs the listed hourly rate for each started hour.</p>\n'
-        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_start">Rent start</label><input type="datetime-local" id="rent_start" name="rent_start"></div>\n'
-        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_end">Rent end</label><input type="datetime-local" id="rent_end" name="rent_end"></div>'
+        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_start">Rent start</label><input type="datetime-local" id="rent_start" name="rent_start" required></div>\n'
+        rent_fields = rent_fields + '  <div class="form-row"><label for="rent_end">Rent end</label><input type="datetime-local" id="rent_end" name="rent_end" required></div>'
     return render(
         "interest_form",
         listing_id=listing["id"],

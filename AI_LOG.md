@@ -52,3 +52,4 @@
 - 2026-12-27: C2 (issues 15 and 20): made listing_form.html hide and disable both mode field sets until sell or rent is chosen, and moved the negotiable row inline styles into the .negotiable-row class in forms.css.
 - 2026-12-27: C3 (issue 17): visually hid the accessible search label on discover.html with .search-label in forms.css so the search row is clean and non-redundant.
 - 2026-12-27: C4 (issue 18): moved empty-state messages out of card grids on discover.html and my_listings.html into dedicated tokens built in app/listings/routes.py; updated AGENTS.md token lists.
+- 2026-12-27: C5 (issue 19): made rent interest copy in app/listings/routes.py context-aware and added required to the rent start and end inputs.
