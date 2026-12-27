@@ -212,3 +212,22 @@ Read-only scan across templates, CSS, render, routes, card builders, auth wiring
 **Observed:** `{{listing_deposit}}` and `{{availability_line}}` are always present in the template; when empty they render as blank lines/gaps in markup.
 
 **Needed change (later):** Render these detail rows conditionally so the detail list has no empty gaps.
+
+## Commit plan
+
+Steady checkpoints for the pending issues above, starting from the `before-cleanup` version (`f8b2092`). Each checkpoint adds a dated `AI_LOG.md` entry, passes `python check_flow.py` (`ALL CHECKS PASSED`), and is committed before the next step starts. The git commands are run by the human.
+
+- **C0 — Add commit plan to TO-DO-LIST.md:** this section.
+- **C1 — Remove orphan login and signup pages:** issue 14 (Person B).
+- **C2 — Fix listing form default mode and move negotiable styles to CSS:** issues 15 and 20 (Person B).
+- **C3 — Tidy discover search label layout:** issue 17 (Person B).
+- **C4 — Render empty-state messages outside card grids:** issue 18 (Person B pages, Person A routes, `AGENTS.md` token list).
+- **C5 — Make rent interest copy and cues context-aware:** issue 19 (Person A routes, Person B form).
+- **C6 — Use consistent user-facing status and type labels:** issue 16 (Person A listings, Person C transactions, `check_flow.py`).
+- **C7 — Omit empty deposit and availability detail rows:** issue 22 (Person A cards, Person B detail page).
+- **C8 — Add styled global 404 handler:** issue 21 (Person A app, Person B `not_found.html`, `AGENTS.md`).
+- **C9 — Add per-page title and description tokens:** issues 6 and 7 (`app/web/render.py`, all full pages, routes, `AGENTS.md`).
+- **C10 — Improve link text and heading structure:** issues 8 and 9 (all full pages, `AGENTS.md`).
+- **C11 — Add canonical URLs and social preview metadata:** issues 10 and 11 (`app/web/render.py`, full pages, routes, `AGENTS.md`).
+- **C12 — Add robots.txt and sitemap.xml:** issue 12 (`app/web/routes.py`, `AGENTS.md`, `EXPLAIN.md`).
+- **C13 — Add noindex on private pages and listing microdata:** issues 4 and 13 (`app/web/render.py`, private pages, listing detail/cards, `AGENTS.md`, `TO-DO-LIST.md`); microdata uses plain HTML only because the fixed stack forbids JavaScript.
