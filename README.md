@@ -10,6 +10,14 @@ Campus marketplace for demo college accounts. It records agreements only; no pay
 
 Open http://127.0.0.1:5000 and choose a profile from `/profiles`.
 
+## Configuration
+
+All environment values have safe local defaults; never commit a `.env` file or database file.
+
+- `SECRET_KEY` — Flask session signing key. Required when `RENDER=true` or `FLASK_ENV=production` (startup fails loudly if unset); local default is `campusloop-demo-secret`.
+- `DATABASE_PATH` — SQLite file path; defaults to `data/campusloop.db`.
+- `SESSION_COOKIE_SECURE` — `true`/`1`/`yes`/`on` requires HTTPS cookies; defaults to `true` in production and `false` locally. `SESSION_COOKIE_HTTPONLY=True` and `SESSION_COOKIE_SAMESITE=Lax` are always set.
+
 ## Behavior
 
 - Sign-in and sign-out use the profile picker; password login and signup are not part of the app.

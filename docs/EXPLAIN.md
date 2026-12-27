@@ -1,15 +1,15 @@
 # EXPLAIN: one block per file
 
 app/__init__.py
-purpose: Creates the Flask app and registers the four route modules.
-called by: Flask through `flask --app app run --debug`.
-reads/writes: Reads `SECRET_KEY`; registers routes on the app object.
+purpose: Creates the Flask app, sets secure session cookie flags, and registers the four route modules.
+called by: Flask through `app:app` (Gunicorn) or `flask --app app run --debug`.
+reads/writes: Reads `SECRET_KEY` and `SESSION_COOKIE_SECURE`; registers routes on the app object.
 breaks if removed: The app cannot start and no routes exist.
 
 app/config.py
-purpose: Holds shared paths, the demo college id, and the development secret key.
+purpose: Reads environment-based settings and requires `SECRET_KEY` in production.
 called by: `app/__init__.py`, `app/db.py`, `app/auth/service.py`, `app/seed/run_seed.py`.
-reads/writes: Defines constants only.
+reads/writes: Reads `SECRET_KEY`, `DATABASE_PATH`, `SESSION_COOKIE_SECURE`, `RENDER` and `FLASK_ENV`; defines constants only.
 breaks if removed: Startup, database access, auth, and seeding lose their settings.
 
 app/db.py

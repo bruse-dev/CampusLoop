@@ -4,10 +4,13 @@
 
 from flask import Flask
 
-from app.config import SECRET_KEY
+from app.config import SECRET_KEY, SESSION_COOKIE_SECURE
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = SESSION_COOKIE_SECURE
 
 from app.web import routes as web_routes
 from app.auth import routes as auth_routes

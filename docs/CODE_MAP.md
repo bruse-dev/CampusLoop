@@ -1,7 +1,7 @@
 # Code map
 
 - `app/__init__.py`: Creates the Flask app and registers all route modules.
-- `app/config.py`: Holds paths, the demo college id, and the development secret key.
+- `app/config.py`: Reads env-based secret key, database path and cookie security flag; requires `SECRET_KEY` in production.
 - `app/db.py`: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables.
 - `app/auth/`: Profile-picker session auth, sign-in/sign-out helpers, and the `/profiles` / `/profiles/choose` / `/profiles/logout` routes.
 - `app/users/repository.py`: Reads demo users for the picker and current-user lookup.
