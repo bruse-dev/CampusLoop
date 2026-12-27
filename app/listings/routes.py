@@ -117,7 +117,7 @@ def register_routes(app):
         other_college_section = ""
         if other_cards != "":
             other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
-        return render("discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
+        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
@@ -125,12 +125,14 @@ def register_routes(app):
         if user is None:
             return redirect("/profiles")
         if not is_valid_id(listing_id):
-            return render("not_found", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
+            return render("not_found", page_title="Listing not found — CampusLoop", page_description="The listing you asked for does not exist.", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
         listing = get_listing(listing_id)
         if listing is None:
-            return render("not_found", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
+            return render("not_found", page_title="Listing not found — CampusLoop", page_description="The listing you asked for does not exist.", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
         return render(
             "listing_detail",
+            page_title=escape(listing["title"]) + " — CampusLoop",
+            page_description=escape(listing["description"][:160]),
             listing_icon=get_icon_for_category(listing["category"]),
             listing_title=escape(listing["title"]),
             listing_negotiable_badge=build_negotiable_badge(listing),
@@ -158,7 +160,7 @@ def register_routes(app):
         mode = request.args.get("mode", "")
         if mode in ['sell', 'rent']:
             values['mode'] = mode
-        return render("listing_form", **build_listing_form_tokens(values))
+        return render("listing_form", page_title="Sell or rent an item — CampusLoop", page_description="Create a listing to sell or rent an item to students in your college.", **build_listing_form_tokens(values))
 
     @app.post("/listings/create")
     def create_listing_page():
@@ -207,6 +209,8 @@ def register_routes(app):
             completed_message = '<p class="empty-message">No completed listings.</p>'
         return render(
             "my_listings",
+            page_title="My listings — CampusLoop",
+            page_description="View your available, reserved and completed listings.",
             active_listings=active_cards,
             reserved_listings=reserved_cards,
             completed_listings=completed_cards,

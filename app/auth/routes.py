@@ -25,7 +25,7 @@ def register_routes(app):
             buttons = buttons + '</form>'
         if buttons == '':
             buttons = '<p class="empty-message">No profiles yet.</p>'
-        return render('profile_picker', profile_buttons=buttons)
+        return render('profile_picker', page_title='Pick your profile — CampusLoop', page_description='Choose a student profile to use the CampusLoop demo.', profile_buttons=buttons)
 
     @app.post('/profiles/choose')
     def choose_profile():

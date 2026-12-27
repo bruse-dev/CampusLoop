@@ -56,3 +56,4 @@
 - 2026-12-27: C6 (issue 16): used format_status on listing cards and added format_record_type/format_record_status in app/transactions/cards.py for readable labels; updated check_flow.py z5.
 - 2026-12-27: C7 (issue 22): build_deposit_line and build_availability_line in app/listings/cards.py now carry their own indentation and line break, and listing_detail.html places the tokens inline so empty rows leave no blank lines.
 - 2026-12-27: C8 (issue 21): registered a styled global 404 handler in app/web/routes.py via register_error_handler, added not_found_title/not_found_message tokens to not_found.html and listing routes, updated AGENTS.md and check_flow.py j4.
+- 2026-12-27: C9 (issues 6 and 7): added shared page_title/page_description tokens in app/web/render.py, added title and meta description to all full pages, passed escaped page-specific values from every route, and updated AGENTS.md and check_flow.py.

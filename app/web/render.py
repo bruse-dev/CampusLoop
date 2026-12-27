@@ -100,6 +100,10 @@ def render(page_name, **tokens):
         values['error_message'] = build_error_message()
     if '{{csrf_input}}' in html:
         values['csrf_input'] = build_csrf_input()
+    if '{{page_title}}' in html and 'page_title' not in values:
+        values['page_title'] = 'CampusLoop'
+    if '{{page_description}}' in html and 'page_description' not in values:
+        values['page_description'] = 'CampusLoop records agreements between students in the same college.'
 
     # Single pass so inserted values are never scanned as new tokens.
     def replace_token(match):

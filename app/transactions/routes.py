@@ -41,7 +41,7 @@ def register_routes(app):
             owner_boxes = '<p class="empty-message">No records as owner yet.</p>'
         if recipient_boxes == '':
             recipient_boxes = '<p class="empty-message">No records as recipient yet.</p>'
-        return render('my_records', owner_records=owner_boxes, recipient_records=recipient_boxes)
+        return render('my_records', page_title='My transaction records — CampusLoop', page_description='Track handover and completion of your buy and rent agreements.', owner_records=owner_boxes, recipient_records=recipient_boxes)
 
     @app.post('/records/<int:record_id>/handed-over')
     def handed_over_action(record_id):
