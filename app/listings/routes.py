@@ -106,17 +106,18 @@ def register_routes(app):
         search_text = request.args.get("search", "").strip()
         listings = get_discover_listings(user["college_id"], search_text)
         cards = build_listing_cards(listings)
+        empty_message = ""
         if cards == "":
             if search_text != "":
-                cards = '<p class="empty-message">No listings match your search.</p>'
+                empty_message = '<p class="empty-message">No listings match your search.</p>'
             else:
-                cards = '<p class="empty-message">No listings yet.</p>'
+                empty_message = '<p class="empty-message">No listings yet.</p>'
         other_listings = get_other_college_listings(user["college_id"], search_text)
         other_cards = build_listing_cards(other_listings)
         other_college_section = ""
         if other_cards != "":
             other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
-        return render("discover", search_text=escape(search_text), listing_cards=cards, other_college_section=other_college_section)
+        return render("discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
@@ -195,15 +196,21 @@ def register_routes(app):
         active_cards = build_listing_cards(active)
         reserved_cards = build_listing_cards(reserved)
         completed_cards = build_listing_cards(completed)
+        active_message = ""
+        reserved_message = ""
+        completed_message = ""
         if active_cards == "":
-            active_cards = '<p class="empty-message">No available listings.</p>'
+            active_message = '<p class="empty-message">No available listings.</p>'
         if reserved_cards == "":
-            reserved_cards = '<p class="empty-message">No reserved listings.</p>'
+            reserved_message = '<p class="empty-message">No reserved listings.</p>'
         if completed_cards == "":
-            completed_cards = '<p class="empty-message">No completed listings.</p>'
+            completed_message = '<p class="empty-message">No completed listings.</p>'
         return render(
             "my_listings",
             active_listings=active_cards,
             reserved_listings=reserved_cards,
             completed_listings=completed_cards,
+            active_empty_message=active_message,
+            reserved_empty_message=reserved_message,
+            completed_empty_message=completed_message,
         )
