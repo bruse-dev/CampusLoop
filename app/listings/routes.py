@@ -13,9 +13,9 @@ from app.listings.cards import (build_availability_line, build_category_options,
                                 build_mode_text, build_negotiable_badge,
                                 build_price_text, format_status,
                                 get_icon_for_category)
-from app.listings.service import (check_listing_form, create_listing,
-                                  get_discover_listings, get_listing,
-                                  get_my_listings, get_other_college_listings)
+from app.listings.repository import (get_listings_by_owner,
+                                     get_listings_for_college)
+from app.listings.service import check_listing_form, create_listing, get_listing
 from app.web.render import (build_csrf_input, is_valid_csrf, is_valid_id,
                             noindex_response, render)
 
@@ -104,7 +104,7 @@ def register_routes(app):
         if user is None:
             return redirect("/profiles")
         search_text = request.args.get("search", "").strip()
-        listings = get_discover_listings(user["college_id"], search_text)
+        listings = get_listings_for_college(user["college_id"], search_text)
         cards = build_listing_cards(listings)
         empty_message = ""
         if cards == "":
@@ -112,12 +112,7 @@ def register_routes(app):
                 empty_message = '<p class="empty-message">No listings match your search.</p>'
             else:
                 empty_message = '<p class="empty-message">No listings yet.</p>'
-        other_listings = get_other_college_listings(user["college_id"], search_text)
-        other_cards = build_listing_cards(other_listings)
-        other_college_section = ""
-        if other_cards != "":
-            other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
-        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", canonical_url="/discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
+        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", canonical_url="/discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):
@@ -188,7 +183,7 @@ def register_routes(app):
         active = []
         reserved = []
         completed = []
-        for listing in get_my_listings(user["id"]):
+        for listing in get_listings_by_owner(user["id"]):
             if listing["status"] == "available":
                 active.append(listing)
             if listing["status"] == "reserved":
