@@ -117,7 +117,7 @@ def register_routes(app):
         other_college_section = ""
         if other_cards != "":
             other_college_section = '<h2>From other colleges</h2><div class="card-grid">' + other_cards + '</div>'
-        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
+        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", canonical_url="/discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message, other_college_section=other_college_section)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):

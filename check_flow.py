@@ -64,6 +64,7 @@ def main():
     check('<title>Discover listings — CampusLoop</title>' in discover_page and 'name="description"' in discover_page, 'c2. discover has a page title and description')
     search_body = recipient.get('/discover', query_string={'search': 'calculator'}).get_data(as_text=True)
     check('Scientific calculator' in search_body and 'LAN cable' not in search_body, 'd. search filters listings')
+    check('<link rel="canonical" href="/discover">' in search_body and '<meta property="og:title" content="Discover listings — CampusLoop">' in search_body and '<meta name="twitter:card" content="summary">' in search_body, 'd2. search results canonicalise to /discover and carry social metadata')
     xss_body = recipient.get('/discover', query_string={'search': '<script>alert(1)</script>'}).get_data(as_text=True)
     check('<script>' not in xss_body and '&lt;script&gt;' in xss_body, 'e. search text is escaped')
 

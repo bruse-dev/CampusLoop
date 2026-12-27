@@ -7,6 +7,7 @@ import re
 import secrets
 
 from flask import get_flashed_messages
+from flask import request
 from flask import session
 
 from app.auth.service import get_current_user
@@ -104,6 +105,8 @@ def render(page_name, **tokens):
         values['page_title'] = 'CampusLoop'
     if '{{page_description}}' in html and 'page_description' not in values:
         values['page_description'] = 'CampusLoop records agreements between students in the same college.'
+    if '{{canonical_url}}' in html and 'canonical_url' not in values:
+        values['canonical_url'] = escape(request.path)
 
     # Single pass so inserted values are never scanned as new tokens.
     def replace_token(match):
