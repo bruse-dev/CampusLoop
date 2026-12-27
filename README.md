@@ -34,3 +34,5 @@ All environment values have safe local defaults; never commit a `.env` file or d
 ## Check
 
 Run `python -m tests.check_flow` to test the app, `python tests/_doc_check.py` to confirm these notes still match the code, and `python tests/_phase_check.py 7` to confirm the cleanup checks. This reseeds the demo database and exercises sign-in, search, interest, handover, confirmation, and validation cases.
+
+`.github/workflows/checks.yml` runs those three commands on every push and pull request using Python 3.12 and `requirements.txt`.

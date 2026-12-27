@@ -14,6 +14,7 @@
 - `docs/`: Project rules, history, code map, file explainer, and the to-do list.
 - `tests/`: End-to-end flow check, documentation check, cleanup phase check, and page token viewer.
 - `render.yaml`: Render Blueprint for the Gunicorn web service, environment variables, health check and persistent disk.
+- `.github/workflows/checks.yml`: CI workflow running the flow, doc and cleanup checks on push and pull request.
 - `requirements.txt`: Pinned runtime dependencies (Flask and Gunicorn).
 - `data/`: Local SQLite database files (`campusloop.db` and `warmup.db`).
 - `tests/check_flow.py`: End-to-end profile-picker flow and negative/security checks.
