@@ -102,7 +102,7 @@ def register_routes(app):
     def discover():
         user = get_current_user()
         if user is None:
-            return redirect("/profiles")
+            return redirect('/login')
         search_text = request.args.get("search", "").strip()
         listings = get_listings_for_college(user["college_id"], search_text)
         cards = build_listing_cards(listings)
@@ -118,7 +118,7 @@ def register_routes(app):
     def listing_detail(listing_id):
         user = get_current_user()
         if user is None:
-            return redirect("/profiles")
+            return redirect('/login')
         if not is_valid_id(listing_id):
             return render("not_found", page_title="Listing not found — CampusLoop", page_description="The listing you asked for does not exist.", not_found_title="Listing not found", not_found_message="The listing you asked for does not exist or the link is not valid."), 404
         listing = get_listing(listing_id)
@@ -148,7 +148,7 @@ def register_routes(app):
     def new_listing():
         user = get_current_user()
         if user is None:
-            return redirect("/profiles")
+            return redirect('/login')
         values = session.pop(FORM_SESSION_KEY, {})
         if len(values) == 0:
             values = empty_listing_form()
@@ -161,7 +161,7 @@ def register_routes(app):
     def create_listing_page():
         user = get_current_user()
         if user is None:
-            return redirect("/profiles")
+            return redirect('/login')
         if not is_valid_csrf(request.form):
             session[FORM_SESSION_KEY] = read_listing_form(request.form)
             flash("Invalid request. Please try again.")
@@ -179,7 +179,7 @@ def register_routes(app):
     def my_listings():
         user = get_current_user()
         if user is None:
-            return redirect("/profiles")
+            return redirect('/login')
         active = []
         reserved = []
         completed = []

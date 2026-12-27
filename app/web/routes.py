@@ -20,13 +20,13 @@ def register_routes(app):
     @app.get('/robots.txt')
     def robots_txt():
         base = escape(request.url_root.rstrip('/'))
-        lines = ['User-agent: *', 'Disallow: /profiles/choose', 'Disallow: /profiles/logout', 'Disallow: /listings/new', 'Disallow: /listings/create', 'Disallow: /my-listings', 'Disallow: /my-records', 'Disallow: /records/', 'Sitemap: ' + base + '/sitemap.xml']
+        lines = ['User-agent: *', 'Disallow: /login', 'Disallow: /signup', 'Disallow: /logout', 'Disallow: /listings/new', 'Disallow: /listings/create', 'Disallow: /my-listings', 'Disallow: /my-records', 'Disallow: /records/', 'Sitemap: ' + base + '/sitemap.xml']
         return Response('\n'.join(lines) + '\n', mimetype='text/plain')
 
     @app.get('/sitemap.xml')
     def sitemap_xml():
         base = escape(request.url_root.rstrip('/'))
-        lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', '  <url><loc>' + base + '/</loc></url>', '  <url><loc>' + base + '/profiles</loc></url>', '  <url><loc>' + base + '/discover</loc></url>', '</urlset>']
+        lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', '  <url><loc>' + base + '/</loc></url>', '  <url><loc>' + base + '/discover</loc></url>', '</urlset>']
         return Response('\n'.join(lines) + '\n', mimetype='application/xml')
 
     def page_not_found(error):

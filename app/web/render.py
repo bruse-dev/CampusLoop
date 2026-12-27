@@ -61,9 +61,9 @@ def build_error_message():
 def build_current_user_name():
     user = get_current_user()
     if user is None:
-        return escape('Not signed in. Choose a profile to continue.')
+        return escape('Not signed in.') + ' <a href="/login">Sign in</a> · <a href="/signup">Create account</a>'
     name = 'Signed in as ' + escape(user['name'])
-    logout_form = '<form method="post" action="/profiles/logout" class="inline-form">'
+    logout_form = '<form method="post" action="/logout" class="inline-form">'
     logout_form = logout_form + build_csrf_input()
     logout_form = logout_form + '<button class="button" type="submit">Logout</button></form>'
     return name + logout_form

@@ -12,7 +12,7 @@ DOC_FILES = ['README.md', 'docs/CODE_MAP.md', 'docs/EXPLAIN.md', 'AGENTS.md']
 OLD_WORDS = [
     'AUTH_PROVIDER', 'ProfilePickerAuth', 'AuthProvider', 'local_auth', 'auth/base',
     'other_college', 'From other colleges', 'other colleges', 'app/colleges',
-    'login.html', 'signup.html', 'base.css', 'layout.css', 'cards.css', 'forms.css',
+    'base.css', 'layout.css', 'cards.css', 'forms.css',
     'get_discover_listings', 'get_my_listings', 'get_other_college_listings',
     'app/seed/colleges', 'app/seed/users', 'app/seed/listings',
 ]

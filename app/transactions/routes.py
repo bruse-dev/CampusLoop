@@ -16,7 +16,7 @@ def register_routes(app):
     def interested_action(listing_id):
         user = get_current_user()
         if user is None:
-            return redirect('/profiles')
+            return redirect('/login')
         if not is_valid_id(listing_id):
             flash('Invalid listing.')
             return redirect('/discover')
@@ -33,7 +33,7 @@ def register_routes(app):
     def my_records_page():
         user = get_current_user()
         if user is None:
-            return redirect('/profiles')
+            return redirect('/login')
         records = get_my_records(user['id'])
         owner_boxes = build_record_boxes(records['owner_records'], user['id'])
         recipient_boxes = build_record_boxes(records['recipient_records'], user['id'])
@@ -47,7 +47,7 @@ def register_routes(app):
     def handed_over_action(record_id):
         user = get_current_user()
         if user is None:
-            return redirect('/profiles')
+            return redirect('/login')
         if not is_valid_id(record_id):
             flash('Invalid record.')
             return redirect('/my-records')
@@ -63,7 +63,7 @@ def register_routes(app):
     def confirm_action(record_id):
         user = get_current_user()
         if user is None:
-            return redirect('/profiles')
+            return redirect('/login')
         if not is_valid_id(record_id):
             flash('Invalid record.')
             return redirect('/my-records')

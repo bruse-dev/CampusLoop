@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
     email TEXT NOT NULL UNIQUE,
     college_id INTEGER NOT NULL,
     created_at TEXT NOT NULL,
+    password_hash TEXT NOT NULL DEFAULT '',
     FOREIGN KEY (college_id) REFERENCES colleges (id)
 );
 

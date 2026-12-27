@@ -63,8 +63,8 @@ def text_must_be_present(path, text):
 
 
 def phase_1():
-    must_be_absent('app/web/pages/login.html')
-    must_be_absent('app/web/pages/signup.html')
+    # login.html and signup.html were orphan pages in the beginner cleanup;
+    # D5 replaced the profile picker with real password auth pages of those names.
     must_be_absent('app/colleges')
     text_must_be_absent(r'PRAGMA table_info|ALTER TABLE|busy_timeout', ['.py'])
     text_must_be_absent(r'\.auth-box|\.auth-link|auth-box|auth-link', ['.css', '.html', '.py'])
@@ -95,7 +95,8 @@ def phase_3():
     text_must_be_absent(r'^class ', ['.py'])
     text_must_be_present('app/auth/service.py', "session.get('user_id')")
     text_must_be_present('app/auth/service.py', "session['user_id'] = user_id")
-    text_must_be_present('app/auth/service.py', "session.pop('user_id', None)")
+    # D5 replaced the profile-picker pop with a full session clear on sign-out.
+    text_must_be_present('app/auth/service.py', 'session.clear()')
 
 
 def phase_4():

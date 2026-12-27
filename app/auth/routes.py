@@ -1,52 +1,50 @@
 # app/auth/routes.py
-# Handles the profile picker sign-in and sign-out routes.
+# Handles password sign-in, registration and sign-out routes.
 # Called by: app/__init__.py
-
-from html import escape
 
 from flask import flash, redirect, request
 
-from app.auth.service import get_profiles_for_picker, sign_in_user, sign_out_user
-from app.config import DEMO_COLLEGE_ID
-from app.users.repository import get_user_by_id
-from app.web.render import build_csrf_input, is_valid_csrf, is_valid_id, noindex_response, render
+from app.auth.service import authenticate_user, register_user, sign_in_user, sign_out_user
+from app.web.render import is_valid_csrf, noindex_response, render
 
 
 def register_routes(app):
-    @app.get('/profiles')
-    def profile_picker_page():
-        buttons = ''
-        csrf_input = build_csrf_input()
-        for profile in get_profiles_for_picker():
-            buttons = buttons + '<form method="post" action="/profiles/choose" class="inline-form">'
-            buttons = buttons + csrf_input
-            buttons = buttons + '<input type="hidden" name="user_id" value="' + str(profile['id']) + '">'
-            buttons = buttons + '<button class="button" type="submit">' + escape(profile['name']) + '</button> '
-            buttons = buttons + '</form>'
-        if buttons == '':
-            buttons = '<p class="empty-message">No profiles yet.</p>'
-        return noindex_response(render('profile_picker', page_title='Pick your profile — CampusLoop', page_description='Choose a student profile to use the CampusLoop demo.', profile_buttons=buttons))
+    @app.get('/login')
+    def login_page():
+        return noindex_response(render('login', page_title='Sign in — CampusLoop', page_description='Sign in with your college email and password to use CampusLoop.'))
 
-    @app.post('/profiles/choose')
-    def choose_profile():
+    @app.post('/login')
+    def login_action():
         if not is_valid_csrf(request.form):
             flash('Invalid request. Please try again.')
-            return redirect('/profiles')
-        user_id = request.form.get('user_id', '')
-        if not is_valid_id(user_id):
-            flash('Please pick a profile.')
-            return redirect('/profiles')
-        user = get_user_by_id(int(user_id))
-        if user is None or user['college_id'] != DEMO_COLLEGE_ID:
-            flash('Please pick a profile.')
-            return redirect('/profiles')
-        sign_in_user(int(user_id))
+            return redirect('/login')
+        user = authenticate_user(request.form.get('email', ''), request.form.get('password', ''))
+        if user is None:
+            flash('Invalid email or password.')
+            return redirect('/login')
+        sign_in_user(user['id'])
         return redirect('/discover')
 
-    @app.post('/profiles/logout')
+    @app.get('/signup')
+    def signup_page():
+        return noindex_response(render('signup', page_title='Create an account — CampusLoop', page_description='Create a CampusLoop account with your college email and a password.'))
+
+    @app.post('/signup')
+    def signup_action():
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/signup')
+        user_id, error = register_user(request.form)
+        if error != '':
+            flash(error)
+            return redirect('/signup')
+        sign_in_user(user_id)
+        return redirect('/discover')
+
+    @app.post('/logout')
     def logout_action():
         if not is_valid_csrf(request.form):
             flash('Invalid request. Please try again.')
-            return redirect('/profiles')
+            return redirect('/login')
         sign_out_user()
-        return redirect('/profiles')
+        return redirect('/login')

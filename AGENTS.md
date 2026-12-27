@@ -56,7 +56,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - Every user-entered value is wrapped in `escape()` (`from html import escape`) before it goes into HTML, and every SQL value is passed as a `?` parameter.
 - `GET /health` returns a small plain-text or JSON status without exposing secrets or user data.
 - Database writes use explicit transactions; database functions open connections with `with closing(get_connection()) as connection:` so they always close.
-- Authenticated pages must check the signed-in user and their permission on the server; the profile picker is only a demo stand-in until real authentication is built.
+- Authenticated pages must check the signed-in user and their permission on the server; sign-in requires a hashed password and clears the session before setting the new user id.
 
 ## Code style
 
@@ -67,11 +67,11 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - Every route function is written inside `register_routes(app)` of its feature's `routes.py`.
 - Dates are text like `2026-12-10T09:00`; an empty string `''` means not set.
 - `check_listing_form`, `express_interest`, `mark_handed_over` and `confirm_completion` return an error message, or `''` when all is fine.
-- Every route except `'/'`, `/health`, crawler files and the `/profiles` routes starts with:
+- Every route except `'/'`, `/health`, crawler files and the `/login`, `/signup`, `/logout` routes starts with:
   ```python
   user = get_current_user()
   if user is None:
-      return redirect('/profiles')
+      return redirect('/login')
   ```
 - A routes file may call its own feature's repository functions directly for a plain read with no rules. Anything with rules (validation, permissions, pricing) goes through the service.
 - A feature never touches another feature's tables; it calls that feature's service functions (or repository functions if it has no service).
@@ -85,9 +85,11 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 ## Routes (current)
 
 - `GET /` — home (B, `app/web/routes.py`)
-- `GET /profiles` — profile picker (C)
-- `POST /profiles/choose` — sign in (C)
-- `POST /profiles/logout` — sign out (C)
+- `GET /login` — sign-in form (C)
+- `POST /login` — password sign-in (C)
+- `GET /signup` — registration form (C)
+- `POST /signup` — create account and sign in (C)
+- `POST /logout` — sign out (C)
 - `GET /discover` — list, and `?search=` (A)
 - `GET /listings/<id>` — detail (A)
 - `GET /listings/new` — form (A)
@@ -106,8 +108,8 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 ## Functions other people call (exact names)
 
 - `app/db.py`: `get_connection()`, `create_tables()`
-- `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `get_profiles_for_picker()`
-- `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`
+- `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `authenticate_user(email, password)` (row or `None`), `register_user(form)` (`(user_id, '')` or `(None, error)`)
+- `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`, `get_user_by_email(email)`, `insert_user(name, email, college_id, password_hash)`
 - `app/listings/service.py`: `get_listing(listing_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
@@ -120,9 +122,10 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 
 ## Pages in `app/web/pages` and their `{{tokens}}`
 
-- `header` (fragment): `current_user_name` (signed-in name plus logout form, or signed-out text), `error_message` (`render()` fills both)
+- `header` (fragment): `current_user_name` (signed-in name plus logout form, or signed-out sign-in/create-account links), `error_message` (`render()` fills both)
 - `home`: `page_title`, `page_description`, `canonical_url`
-- `profile_picker`: `page_title`, `page_description`, `canonical_url`, `profile_buttons`
+- `login`: `page_title`, `page_description`, `canonical_url`, `csrf_input`
+- `signup`: `page_title`, `page_description`, `canonical_url`, `csrf_input`
 - `discover`: `page_title`, `page_description`, `canonical_url`, `search_text`, `listing_cards`, `discover_empty_message`
 - `listing_detail`: `page_title`, `page_description`, `canonical_url`, `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
 - `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`

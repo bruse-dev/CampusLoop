@@ -287,7 +287,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 
 ### P1 — Security (before opening public sign-up)
 
-- **D5 — Real authentication to replace the profile picker (Person C):** password hashing (Werkzeug ships with Flask; ask before adding any new package), sign-in/sign-up routes with CSRF and server-side permission checks; update `app/auth/`, `app/web/pages/`, `AGENTS.md` routes, `docs/EXPLAIN.md`, `tests/check_flow.py` and `README.md`. Addresses S1 #2; allowed under the new rules, no waiver needed.
+- **D5 — Real authentication to replace the profile picker (Person C) — DONE 2026-12-28:** Werkzeug-hashed passwords, `/login`, `/signup`, `/logout` with CSRF and server-side permission checks; updated `app/db.py`, `app/auth/`, `app/users/repository.py`, `app/seed/run_seed.py`, `app/web/pages/`, `app/web/render.py`, route guards, `AGENTS.md`, docs, `tests/check_flow.py`, `tests/_doc_check.py` and `tests/_phase_check.py 7`. Addresses S1 #2.
 - **D6 — Seed and persistence separation (Person C):** keep `app/seed/run_seed.py` out of the app startup path in production and verify the deployed SQLite database survives restarts on the Render persistent disk.
 
 ### P2 — Product gaps from the cross-project comparison
@@ -306,6 +306,11 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 ### Checkpoints completed so far
 
 - **D0 — Overhaul `AGENTS.md` (2026-12-27):** replaced the beginner-cleanup rules with the deployable-website rules; no code changes.
+- **D1 — Env config and secure cookies (2026-12-27):** `5659dfb`.
+- **D2 — `GET /health` (2026-12-27):** `867294a`.
+- **D3 — Render blueprint and pinned dependencies (2026-12-27):** `05615f1`.
+- **D4 — CI checks workflow (2026-12-27):** `a7750ec`.
+- **D5 — Password authentication (2026-12-28):** replaced the profile picker with `/login`, `/signup`, `/logout` and hashed passwords.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -317,9 +322,9 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
    Evidence: SH110 brief required "Exploring Physics: Exploration and investigation of various Physics-related Real-world phenomenon/applications and demonstrating through demo experiment, Model, Explanatory video"; siblings 3, 4, 5, 6 each tie their product to a concrete investigated/application domain. Our report is submitted under Engineering Physics, but `campusloop-plan.md` revision 1–2 removed the Applied Physics framing and embodied-energy metric, and `Report/CampusLoop_Project_Report.md` §2 discusses only Flask/SQLite/HTML.
    Status: the physics mini project aspect is finished; no action for the deployable-website phase. See D13.
 
-2. **Profile picker allows impersonation; no real identity check — active as D5.**
+2. **Profile picker allows impersonation; no real identity check — CLOSED as D5 (2026-12-28).**
    Evidence: `campusloop - 2` and `campusloop - 5` have real authentication and role checks; our `tests/check_flow.py` confirms any seeded profile can be chosen and `AGENTS.md` routes are `/profiles` + `/profiles/choose` only. `campusloop-plan.md` §8 wanted auth behind a replaceable interface, which cleanup removed.
-   Required: add password-based sign-in with SQLite and session handling, updating `AGENTS.md` routes, `tests/check_flow.py`, `app/auth/` and pages. Now allowed under the overhauled `AGENTS.md` (no beginner-stack waiver needed). Owner: Person C.
+   Status: D5 replaced the profile picker with Werkzeug-hashed passwords, `/login`, `/signup` and `/logout`, and a fresh session on sign-in. Owner: Person C.
 
 ### S2 — High
 

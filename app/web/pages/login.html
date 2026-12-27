@@ -15,9 +15,16 @@
 <body>
 {{header}}
 <main class="page">
-<h1>Pick your profile</h1>
-<p>This is a stand-in for login, so choose the profile you want to use.</p>
-<div class="card-grid">{{profile_buttons}}</div>
+<h1>Sign in</h1>
+<div class="form-box">
+<form method="post" action="/login">
+{{csrf_input}}
+<div class="form-row"><label for="login-email">College email</label><input id="login-email" name="email" type="email" required></div>
+<div class="form-row"><label for="login-password">Password</label><input id="login-password" name="password" type="password" required></div>
+<button class="button" type="submit">Sign in</button>
+</form>
+</div>
+<p>New to CampusLoop? <a href="/signup">Create an account</a>.</p>
 </main>
 <footer class="footer">CampusLoop only records agreements. No payments happen in the app.</footer>
 </body>

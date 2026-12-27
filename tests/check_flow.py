@@ -1,6 +1,6 @@
 # tests/check_flow.py
-# Runs the whole profile-picker buy and rent flow with Flask test clients,
-# then extra checks for logout, CSRF, record rules, double reservation and form rules.
+# Runs the whole password sign-in buy and rent flow with Flask test clients,
+# then extra checks for signup, logout, CSRF, record rules, double reservation and form rules.
 # Run with: python -m tests.check_flow
 
 import re
@@ -12,6 +12,10 @@ from app.transactions.repository import (confirm_participant, get_records_for_ow
                                           insert_record_and_reserve_listing)
 
 CSRF_PATTERN = re.compile(r'name="csrf_token" value="([^"]+)"')
+DEMO_EMAILS = ['aarav@collegea.example', 'diya@collegea.example',
+               'kabir@collegea.example', 'meera@collegea.example',
+               'rohan@collegea.example']
+DEMO_PASSWORD = 'campus123'
 
 
 def check(condition, message):
@@ -30,8 +34,10 @@ def get_csrf_token(client, path):
 
 
 def sign_in(client, user_id):
-    token = get_csrf_token(client, '/profiles')
-    return client.post('/profiles/choose', data={'csrf_token': token, 'user_id': str(user_id)})
+    token = get_csrf_token(client, '/login')
+    return client.post('/login', data={'csrf_token': token,
+                                       'email': DEMO_EMAILS[user_id - 1],
+                                       'password': DEMO_PASSWORD})
 
 
 def body_of(client, path):
@@ -46,20 +52,20 @@ def main():
     forged = app.test_client()
 
     check(app.test_client().get('/discover').status_code == 302, 'a. discover redirects when not signed in')
-    check(app.test_client().get('/login').status_code == 404, 'a2. password login route is gone')
-    check(app.test_client().get('/signup').status_code == 404, 'a3. password signup route is gone')
+    check(app.test_client().get('/login').status_code == 200, 'a2. login page loads')
+    check(app.test_client().get('/signup').status_code == 200, 'a3. signup page loads')
     health = app.test_client().get('/health')
     check(health.status_code == 200 and health.get_data(as_text=True).strip() == 'ok', 'a6. health endpoint reports ok')
 
-    forged_token = get_csrf_token(forged, '/profiles')
-    forged.post('/profiles/choose', data={'csrf_token': forged_token, 'user_id': '999999999'})
-    check(forged.get('/discover').status_code == 302, 'a4. forged profile id is rejected')
+    forged_token = get_csrf_token(forged, '/login')
+    forged.post('/login', data={'csrf_token': forged_token, 'email': DEMO_EMAILS[0], 'password': 'wrong-password'})
+    check(forged.get('/discover').status_code == 302, 'a4. wrong password is rejected')
 
     no_csrf = app.test_client()
-    no_csrf.post('/profiles/choose', data={'user_id': '1'})
-    check(no_csrf.get('/discover').status_code == 302, 'a5. profile pick needs a CSRF token')
+    no_csrf.post('/login', data={'email': DEMO_EMAILS[0], 'password': DEMO_PASSWORD})
+    check(no_csrf.get('/discover').status_code == 302, 'a5. login needs a CSRF token')
 
-    check(sign_in(recipient, 1).status_code == 302, 'b. profile picker signs in')
+    check(sign_in(recipient, 1).status_code == 302, 'b. password sign-in succeeds')
     recipient_token = get_csrf_token(recipient, '/listings/2')
     check('Scientific calculator' in body_of(recipient, '/discover'), 'c. discover shows listing')
     discover_page = body_of(recipient, '/discover')
@@ -67,7 +73,7 @@ def main():
     check(recipient.get('/discover').headers.get('X-Robots-Tag') is None, 'c3. discover stays indexable')
     detail_page = body_of(recipient, '/listings/1')
     check('itemscope itemtype="https://schema.org/Product"' in detail_page and 'itemprop="name"' in detail_page and 'itemprop="description"' in detail_page, 'c4. listing detail carries plain-HTML microdata')
-    private_paths = ['/profiles', '/listings/new', '/my-listings', '/my-records']
+    private_paths = ['/login', '/signup', '/listings/new', '/my-listings', '/my-records']
     private_headers = [recipient.get(path).headers.get('X-Robots-Tag') for path in private_paths]
     check(all(tag == 'noindex, nofollow' for tag in private_headers), 'c5. private pages send noindex, nofollow')
     search_body = recipient.get('/discover', query_string={'search': 'calculator'}).get_data(as_text=True)
@@ -143,6 +149,7 @@ def main():
     check_double_reservation()
     check_listing_form_rules()
     check_date_rules()
+    check_signup_rules()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -174,10 +181,10 @@ def check_home_and_logout():
     sitemap_body = sitemap.get_data(as_text=True)
     check(sitemap.status_code == 200 and '<loc>' in sitemap_body and '/my-records' not in sitemap_body, 'z1e. sitemap.xml lists only public pages')
     client = sign_in_new_client(1)
-    client.post('/profiles/logout', data={})
+    client.post('/logout', data={})
     check(client.get('/discover').status_code == 200, 'z2. logout needs a CSRF token')
     token = get_csrf_token(client, '/discover')
-    client.post('/profiles/logout', data={'csrf_token': token})
+    client.post('/logout', data={'csrf_token': token})
     check(client.get('/discover').status_code == 302, 'z3. logout with a CSRF token signs the user out')
 
 
@@ -292,10 +299,38 @@ def check_date_rules():
     check(rent_dates_are_accepted(client, '2026-04-31T09:00', '2026-05-01T09:00') is False, 'z23. 31 April is not a real date')
 
 
+def check_signup_rules():
+    run_seed()
+    client = app.test_client()
+    form = {'name': 'New Student', 'email': 'new@collegea.example', 'password': 'password123'}
+    client.post('/signup', data=form)
+    check(client.get('/discover').status_code == 302, 'z25. signup needs a CSRF token')
+
+    token = get_csrf_token(client, '/signup')
+    client.post('/signup', data=dict(form, csrf_token=token, password='short'))
+    check('Password must be at least 8 characters.' in body_of(client, '/signup'), 'z26. short password is rejected')
+
+    token = get_csrf_token(client, '/signup')
+    client.post('/signup', data=dict(form, csrf_token=token))
+    check(client.get('/discover').status_code == 200, 'z27. signup creates an account and signs in')
+
+    token = get_csrf_token(client, '/discover')
+    client.post('/logout', data={'csrf_token': token})
+    again = app.test_client()
+    token = get_csrf_token(again, '/login')
+    again.post('/login', data={'csrf_token': token, 'email': form['email'], 'password': form['password']})
+    check(again.get('/discover').status_code == 200, 'z28. the new account can sign in again')
+
+    dupe = app.test_client()
+    token = get_csrf_token(dupe, '/signup')
+    dupe.post('/signup', data=dict(form, csrf_token=token))
+    check('That email is already registered.' in body_of(dupe, '/signup'), 'z29. duplicate email is rejected')
+
+
 def check_stylesheets_load():
     run_seed()
     client = sign_in_new_client(1)
-    for path in ['/', '/profiles', '/discover', '/listings/1', '/listings/new', '/my-listings', '/my-records', '/listings/999999']:
+    for path in ['/', '/login', '/signup', '/discover', '/listings/1', '/listings/new', '/my-listings', '/my-records', '/listings/999999']:
         links = re.findall(r'<link rel="stylesheet" href="([^"]+)"', body_of(client, path))
         check(len(links) >= 1, 'z24. page ' + path + ' links a stylesheet')
         for link in links:

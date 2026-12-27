@@ -1,6 +1,6 @@
 # CampusLoop
 
-Campus marketplace for demo college accounts. It records agreements only; no payments happen in the app.
+Campus marketplace for student accounts with password sign-in. It records agreements only; no payments happen in the app.
 
 ## Run
 
@@ -8,7 +8,7 @@ Campus marketplace for demo college accounts. It records agreements only; no pay
 2. `python -m app.seed.run_seed`
 3. `flask --app app run --debug`
 
-Open http://127.0.0.1:5000 and choose a profile from `/profiles`.
+Open http://127.0.0.1:5000 and sign in at `/login` or create an account at `/signup`. Seeded demo accounts are `aarav@collegea.example` through `rohan@collegea.example` with password `campus123`; change or remove them before public use.
 
 ## Configuration
 
@@ -24,8 +24,8 @@ All environment values have safe local defaults; never commit a `.env` file or d
 
 ## Behavior
 
-- Sign-in and sign-out use the profile picker; password login and signup are not part of the app.
-- Logout sends a CSRF-protected POST to `/profiles/logout`, clears the session profile, and updates the header to the signed-out state.
+- Sign-in uses Werkzeug-hashed passwords stored in `users.password_hash`; `/signup` creates an account for the demo college and signs the user in.
+- Logout sends a CSRF-protected POST to `/logout`, clears the session, and updates the header to the signed-out state.
 - Discover shows available listings from the signed-in student's college.
 - Owners can sell for a fixed price or rent at an hourly rate; rent is charged for each started hour.
 - Expressions of interest, handover, and confirmation are recorded with guarded, atomic database updates.

@@ -4,6 +4,8 @@
 
 import os
 
+from werkzeug.security import generate_password_hash
+
 from app.config import DATABASE_PATH
 from app.db import create_tables, get_connection
 
@@ -23,11 +25,13 @@ def add_colleges(connection):
 
 def add_users(connection):
     names = ['Aarav', 'Diya', 'Kabir', 'Meera', 'Rohan']
+    password_hash = generate_password_hash('campus123')
     for name in names:
         email = name.lower() + '@collegea.example'
         connection.execute(
-            'INSERT INTO users (name, email, college_id, created_at) VALUES (?, ?, ?, ?)',
-            (name, email, 1, '2026-12-01T09:00:00'),
+            'INSERT INTO users (name, email, college_id, created_at, password_hash) '
+            'VALUES (?, ?, ?, ?, ?)',
+            (name, email, 1, '2026-12-01T09:00:00', password_hash),
         )
 
 
