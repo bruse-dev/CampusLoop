@@ -56,6 +56,8 @@ Never use: Jinja2 templates or render_template, Bootstrap or any CSS framework, 
 - `GET /my-records` — (C)
 - `POST /records/<id>/handed-over` — (C)
 - `POST /records/<id>/confirm` — (C)
+- `GET /robots.txt` — crawler rules (B, `app/web/routes.py`)
+- `GET /sitemap.xml` — public URL list (B, `app/web/routes.py`)
 - Unknown routes — styled `not_found` page with HTTP 404 (B, `app/web/routes.py`)
 
 ## Functions other people call (exact names)

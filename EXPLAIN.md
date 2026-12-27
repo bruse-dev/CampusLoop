@@ -169,10 +169,10 @@ reads/writes: Reads HTML files, session, flash messages, and the current user.
 breaks if removed: No page can render.
 
 app/web/routes.py
-purpose: Registers the home route.
+purpose: Registers the home route, `/robots.txt`, `/sitemap.xml`, and the styled global 404 handler.
 called by: `app/__init__.py`.
-reads/writes: Reads the home page through `render()`.
-breaks if removed: `GET /` stops working.
+reads/writes: Reads the home and not_found pages through `render()` and builds plain text and XML crawler responses.
+breaks if removed: `GET /`, crawler files, and the styled 404 page stop working.
 
 app/web/pages/header.html
 purpose: Shows navigation, the signed-in state with logout form or signed-out text, and flashed errors.

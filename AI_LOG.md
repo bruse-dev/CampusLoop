@@ -59,3 +59,4 @@
 - 2026-12-27: C9 (issues 6 and 7): added shared page_title/page_description tokens in app/web/render.py, added title and meta description to all full pages, passed escaped page-specific values from every route, and updated AGENTS.md and check_flow.py.
 - 2026-12-27: C10 (issues 8 and 9): replaced vague "Back to Discover" links with "Back to campus listings", fixed heading levels on home, discover and listing_form, added .feature h2 sizing, updated AGENTS.md and check_flow.py.
 - 2026-12-27: C11 (issues 10 and 11): added canonical_url default in app/web/render.py, canonical and Open Graph/Twitter tags to all full pages, /discover canonical for search URLs, updated AGENTS.md and check_flow.py.
+- 2026-12-27: C12 (issue 12): added GET /robots.txt and GET /sitemap.xml in app/web/routes.py with escaped host URLs, updated AGENTS.md, EXPLAIN.md and check_flow.py.
