@@ -18,6 +18,10 @@ All environment values have safe local defaults; never commit a `.env` file or d
 - `DATABASE_PATH` — SQLite file path; defaults to `data/campusloop.db`.
 - `SESSION_COOKIE_SECURE` — `true`/`1`/`yes`/`on` requires HTTPS cookies; defaults to `true` in production and `false` locally. `SESSION_COOKIE_HTTPONLY=True` and `SESSION_COOKIE_SAMESITE=Lax` are always set.
 
+## Deploy on Render
+
+`render.yaml` defines a Python web service using `gunicorn app:app`, a generated `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, `/health` as the health check, and a 1 GB persistent disk mounted at `/data` with `DATABASE_PATH=/data/campusloop.db`. Connect the repository as a Blueprint; Render sets `RENDER=true`, so startup fails loudly if `SECRET_KEY` is missing. After the first deploy, run `python -m app.seed.run_seed` in the Render shell to create the demo colleges, users and listings.
+
 ## Behavior
 
 - Sign-in and sign-out use the profile picker; password login and signup are not part of the app.

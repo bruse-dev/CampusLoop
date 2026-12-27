@@ -13,6 +13,8 @@
 - `app/seed/`: Rebuilds the database with three colleges, five users, and six listings.
 - `docs/`: Project rules, history, code map, file explainer, and the to-do list.
 - `tests/`: End-to-end flow check, documentation check, cleanup phase check, and page token viewer.
+- `render.yaml`: Render Blueprint for the Gunicorn web service, environment variables, health check and persistent disk.
+- `requirements.txt`: Pinned runtime dependencies (Flask and Gunicorn).
 - `data/`: Local SQLite database files (`campusloop.db` and `warmup.db`).
 - `tests/check_flow.py`: End-to-end profile-picker flow and negative/security checks.
 - `tests/show_page.py`: Prints a rendered page to inspect its remaining tokens.
