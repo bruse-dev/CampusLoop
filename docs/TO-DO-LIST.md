@@ -1,6 +1,6 @@
 # TO-DO-LIST.md
 
-Pending issues for CampusLoop. These are not fixed yet. Issues are ordered by urgency (most urgent first).
+History and active work queue for CampusLoop. Issues 1-22 below are resolved history from the 2026-12-17/27 classroom-demo work. The active queue is "Active queue — deployable website on Render" near the end of this file.
 
 ## 1. Listing creation form does not adapt to Sell vs Rent
 
@@ -272,66 +272,101 @@ Steady checkpoints for the pending issues above, starting from the `before-clean
 - **C12 — Add robots.txt and sitemap.xml:** issue 12 (`app/web/routes.py`, `AGENTS.md`, `EXPLAIN.md`).
 - **C13 — Add noindex on private pages and listing microdata:** issues 4 and 13 (`app/web/render.py`, private pages, listing detail/cards, `AGENTS.md`, `TO-DO-LIST.md`); microdata uses plain HTML only because the fixed stack forbids JavaScript.
 
-## Cross-project comparison — required changes in severity order (2026-12-27)
+## Active queue — deployable website on Render (2026-12-27)
 
-Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `PROJECT_COMPARISON.md`), `Other_docs/campusloop-plan.md`, `Other_docs/CampusLoop_Project_Review.docx`, `Other_docs/session-eaff2b66-3081-47dc-a349-81b4e9463cc4.md` (SH110 mini-project brief), and `Understanding_code_flow/`. Items are ordered from most to least severe. "Fits stack" means the change is possible under the current `AGENTS.md`; "Needs waiver" means `AGENTS.md` / `tests/check_flow.py` or the approved scope must be changed first. Nothing below is implemented yet.
+Current goal: turn the finished single-college physics mini project into a deployed website on **Render**. `AGENTS.md` has been overhauled for this phase: beginner-only restrictions (Flask-only, no classes, no JS, no try/except) are revoked; env-based config, Gunicorn `app:app`, CSRF/escape/parameterised SQL and `GET /health` are now the rules. The SH110 physics deliverables and `Report/` are finished history, so S1 #1 below is closed and no longer in the queue.
+
+Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_flow` → `ALL CHECKS PASSED` and `python tests/_doc_check.py` → `OK: documents match the code`, then make one meaningful commit (the human runs all git commands).
+
+### P0 — Deployability (selected first workstream)
+
+- **D1 — Environment-based config and secure session cookies (Person A):** `app/config.py` reads `SECRET_KEY`, `DATABASE_PATH` and `SESSION_COOKIE_SECURE` from environment variables with safe local defaults and fails loudly when `SECRET_KEY` is unset in production; `app/__init__.py` applies `SESSION_COOKIE_HTTPONLY=True`, `SESSION_COOKIE_SAMESITE='Lax'` and the secure flag; `.gitignore` ignores `.env`. Covers the config half of S3 #11.
+- **D2 — Health endpoint (Person C, `app/web/routes.py`):** `GET /health` returns a small plain-text or JSON status with no secrets or user data; update `AGENTS.md` (which already lists `/health` as planned) and add a check in `tests/check_flow.py`.
+- **D3 — Render blueprint and Gunicorn entry (Person C):** `render.yaml` with the `web` service, `gunicorn app:app` start command, env vars and a persistent disk for `data/campusloop.db`; pin Flask and Gunicorn in `requirements.txt`; keep `app:app` as the WSGI entry point.
+- **D4 — CI checks workflow (Person C):** `.github/workflows/checks.yml` running `python -m tests.check_flow`, `python tests/_doc_check.py` and `python tests/_phase_check.py 7` on push/PR; document it in `README.md`. Addresses S2 #4.
+
+### P1 — Security (before opening public sign-up)
+
+- **D5 — Real authentication to replace the profile picker (Person C):** password hashing (Werkzeug ships with Flask; ask before adding any new package), sign-in/sign-up routes with CSRF and server-side permission checks; update `app/auth/`, `app/web/pages/`, `AGENTS.md` routes, `docs/EXPLAIN.md`, `tests/check_flow.py` and `README.md`. Addresses S1 #2; allowed under the new rules, no waiver needed.
+- **D6 — Seed and persistence separation (Person C):** keep `app/seed/run_seed.py` out of the app startup path in production and verify the deployed SQLite database survives restarts on the Render persistent disk.
+
+### P2 — Product gaps from the cross-project comparison
+
+- **D7 — Cancel/withdraw path for `interested` records (Person C):** S2 #5.
+- **D8 — Category and sell/rent filters on `/discover` (A + B):** S3 #7.
+- **D9 — Campus-safety note and optional interest message (A + B + C):** S3 #9 and S3 #10.
+- **D10 — Optional listing photos with upload validation (A + B):** S3 #8; allowed under the new rules, needs an upload route, size/type validation and an env-configured upload folder.
+
+### P3 — Documentation and history
+
+- **D11 — Deployment docs (Person A):** `README.md`, `docs/CODE_MAP.md` and `docs/EXPLAIN.md` describe env vars, Gunicorn start, seed/reset, `/health` and known limits. Completes S3 #11.
+- **D12 — Stale code-flow deliverables (Person B, outside `Project/`):** S2 #3; label as historical snapshots of `before-cleanup` rather than rewrite, since the physics mini project is finished.
+- **D13 — Closed / no action:** S1 #1 (physics mini project done), S2 #6 (presentation/demo evidence finished), S4 #12 and S4 #13 (no REST API, AI/chat/dealer-pool parity intentionally out of scope unless requested).
+
+### Checkpoints completed so far
+
+- **D0 — Overhaul `AGENTS.md` (2026-12-27):** replaced the beginner-cleanup rules with the deployable-website rules; no code changes.
+
+## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
+
+Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `PROJECT_COMPARISON.md`), `Other_docs/campusloop-plan.md`, `Other_docs/CampusLoop_Project_Review.docx`, `Other_docs/session-eaff2b66-3081-47dc-a349-81b4e9463cc4.md` (SH110 mini-project brief), and `Understanding_code_flow/`. Items are ordered from most to least severe. This section is the evidence behind the active queue above; "fits stack" / "needs waiver" refer to the old beginner rules and are superseded by the overhauled `AGENTS.md`.
 
 ### S1 — Critical
 
-1. **No Physics / real-world phenomenon link (needs human decision).**
-   Evidence: SH110 brief requires "Exploring Physics: Exploration and investigation of various Physics-related Real-world phenomenon/applications and demonstrating through demo experiment, Model, Explanatory video"; siblings 3, 4, 5, 6 each tie their product to a concrete investigated/application domain. Our report is submitted under Engineering Physics, but `campusloop-plan.md` revision 1–2 removed the Applied Physics framing and embodied-energy metric, and `Report/CampusLoop_Project_Report.md` §2 discusses only Flask/SQLite/HTML.
-   Required: add a defensible physics/real-world investigation angle plus a short demo experiment, model, or explanatory video to the report and presentation, or obtain written faculty confirmation that a pure campus-marketplace web app satisfies the brief. Owner: all three; docs/demo only, fits stack.
+1. **No Physics / real-world phenomenon link — CLOSED 2026-12-27.**
+   Evidence: SH110 brief required "Exploring Physics: Exploration and investigation of various Physics-related Real-world phenomenon/applications and demonstrating through demo experiment, Model, Explanatory video"; siblings 3, 4, 5, 6 each tie their product to a concrete investigated/application domain. Our report is submitted under Engineering Physics, but `campusloop-plan.md` revision 1–2 removed the Applied Physics framing and embodied-energy metric, and `Report/CampusLoop_Project_Report.md` §2 discusses only Flask/SQLite/HTML.
+   Status: the physics mini project aspect is finished; no action for the deployable-website phase. See D13.
 
-2. **Profile picker allows impersonation; no real identity check.**
+2. **Profile picker allows impersonation; no real identity check — active as D5.**
    Evidence: `campusloop - 2` and `campusloop - 5` have real authentication and role checks; our `tests/check_flow.py` confirms any seeded profile can be chosen and `AGENTS.md` routes are `/profiles` + `/profiles/choose` only. `campusloop-plan.md` §8 wanted auth behind a replaceable interface, which cleanup removed.
-   Required: either (a) add password-based sign-in with SQLite and session handling (update `AGENTS.md`, `tests/check_flow.py`, `app/auth/`, and pages — **needs waiver** because of the fixed route table and no-classes rule), or (b) state the trust boundary honestly in `README.md`, the report and viva, and keep the profile picker as an explicit demo stand-in. Owner: Person C.
+   Required: add password-based sign-in with SQLite and session handling, updating `AGENTS.md` routes, `tests/check_flow.py`, `app/auth/` and pages. Now allowed under the overhauled `AGENTS.md` (no beginner-stack waiver needed). Owner: Person C.
 
 ### S2 — High
 
-3. **Four code-flow deliverables describe pre-cleanup code.**
+3. **Four code-flow deliverables describe pre-cleanup code — active as D12.**
    Evidence: `Understanding_code_flow/deliverable_1_visual_guide/campusloop_flow_atlas.html`, `deliverable_2_flask_explainer/explain_data.py`, and `deliverable_3_runtime_visualizer/visualizer_data.js` still reference `AuthProvider`, `ProfilePickerAuth`, `other_college_section`, `get_other_college_listings`, four CSS files, and `app/seed/colleges.py` — all deleted in cleanup phases 1–7.
-   Required: regenerate/update those three deliverables from the current merged tree (or label them explicitly as historical snapshots of `before-cleanup`). Owner: Person B; fits stack.
+   Required: label them explicitly as historical snapshots of `before-cleanup` rather than rewrite finished physics deliverables. Owner: Person B; outside `Project/`.
 
 4. **No CI or independent test suite beyond the single flow script.**
    Evidence: `campusloop - 2`, `CDD_Project - 4`, `campusloop - 5`, and `Campusloop - 6` all have pytest suites, and 2, 4, 5 have GitHub Actions workflows; our repo has `tests/check_flow.py`, `tests/_doc_check.py`, `tests/_phase_check.py` but no workflow.
-   Required: add a GitHub Actions workflow that runs `python -m tests.check_flow` and `python tests/_doc_check.py` on push/PR, and document it in `README.md`. Fits stack (no new packages). Owner: Person C.
+   Required: add a GitHub Actions workflow that runs `python -m tests.check_flow` and `python tests/_doc_check.py` on push/PR, and document it in `README.md`. Active as D4 (no new packages). Owner: Person C.
 
 5. **Incomplete transaction lifecycle (no cancel / return path).**
    Evidence: `transaction_records.status` lists `cancelled` but no route uses it; `CampusLoop_Project_Review.docx` §4 states "No chat, ratings or cancel option yet"; siblings 2 (return/overdue/fines), 4 (QR handover + 7-day loan return), and 5 (orders/requests) model a fuller lifecycle.
-   Required: add a guarded cancel/withdraw action for `interested` records in `app/transactions/service.py` and `routes.py` with `tests/check_flow.py` cases, and document the allowed status transitions. Fits stack. Owner: Person C.
+   Required: add a guarded cancel/withdraw action for `interested` records in `app/transactions/service.py` and `routes.py` with `tests/check_flow.py` cases, and document the allowed status transitions. Active as D7. Owner: Person C.
 
-6. **No presentation/demo evidence artifacts (screenshot, video, viva sheet).**
+6. **No presentation/demo evidence artifacts (screenshot, video, viva sheet) — CLOSED 2026-12-27.**
    Evidence: SH110 brief asks for "demo experiment, Model, Explanatory video"; `campusloop - 3` ships `assets/campusloop-screenshot.png` + `JUDGES_GUIDE.md`, `CDD_Project - 4` ships a Figma mockup and UX spec, `Campusloop - 6` ships eval/red-team/reflection docs; our `Report/` has text and a logo only.
-   Required: capture current-app screenshots, record a short end-to-end demo video of the seeded flow, and add a one-page viva/explain-back sheet based on `docs/EXPLAIN.md`. Fits stack. Owner: all three.
+   Status: physics mini project deliverables are finished; no action for the deployable-website phase. See D13.
 
 ### S3 — Medium
 
 7. **Discover search is title-only; no category or mode filter.**
    Evidence: `CAMPUSLOOP - 3` has category filters, `CDD_Project - 4` has category/mode/block filters, `campusloop - 5` has database-backed search; our `GET /discover?search=` matches title only.
-   Required: add optional category and sell/rent `select` filters using visible SQL in `app/listings/repository.py` and native form fields in `discover.html` (update `AGENTS.md` and `tests/check_flow.py`). Fits stack. Owners: A + B.
+   Required: add optional category and sell/rent `select` filters using visible SQL in `app/listings/repository.py` and native form fields in `discover.html` (update `AGENTS.md` and `tests/check_flow.py`). Active as D8. Owners: A + B.
 
-8. **No item photos or richer listing evidence.**
+8. **No item photos or richer listing evidence — active as D10.**
    Evidence: `CAMPUSLOOP - 3` (photo feedback), `campusloop - 5` (uploads), `campusloop - 7` (image cards); our cards use a category icon only (`campusloop-plan.md` §15).
-   Required: decide explicitly — either keep category icons and document why (no file handling in the beginner build), or add optional local image upload with size/type validation and a static file route (**needs waiver** for new route and file handling). Owners: A + B.
+   Required: add optional local image upload with size/type validation, a static route and an env-configured upload folder. Now allowed under the overhauled `AGENTS.md`; no waiver needed. Owners: A + B.
 
 9. **No campus-safety / trust cues for meetups and handover.**
    Evidence: `CAMPUSLOOP - 3` gives campus safety reminders and discourages sharing private information; `campusloop - 5` has seller verification and trust levels; `CDD_Project - 4` has TrustLend and trust metrics. Our detail page shows only pickup area.
-   Required: add a short public-meetup / no-payment-in-app safety note on listing detail and interest form (fits stack, Person B); keep ratings, admin moderation and verification in future scope unless the human approves a scope change.
+   Required: add a short public-meetup / no-payment-in-app safety note on listing detail and interest form (D9, Person B); keep ratings, admin moderation and verification in future scope unless the human approves a scope change.
 
 10. **No buyer-seller contact or note on interest.**
     Evidence: `campusloop - 5` has product-linked chat, `CAMPUSLOOP - 3` drafts buyer messages; our interest form records quantity and rent dates only, and `campusloop-plan.md` §15 excludes messaging.
-    Required: keep chat out of scope, or add a single optional plain-text "message" field on `interest_form` stored with the record and escaped on display in `my_records` (fits stack). Owners: C + A + B.
+    Required: keep chat out of scope, or add a single optional plain-text "message" field on `interest_form` stored with the record and escaped on display in `my_records` (D9). Owners: C + A + B.
 
-11. **Deployment / operational readiness undocumented.**
+11. **Deployment / operational readiness undocumented — active as D1-D4 and D11.**
     Evidence: `campusloop - 5` has `render.yaml`, `/health`, and Gunicorn; `CDD_Project - 4` has Docker Compose, healthchecks and monitoring; our `README.md` covers local run in three commands only.
-    Required: document the demo run, seed/reset commands and known limits in `README.md`; add `/health` only if `AGENTS.md` route table is updated (**needs waiver**). Owner: Person A.
+    Required: env-based config and secure cookie flags (D1), `GET /health` (D2), Render blueprint + Gunicorn (D3), CI workflow (D4), and deployment docs in `README.md` (D11). `/health` is already listed as planned in `AGENTS.md`; no waiver needed.
 
 ### S4 — Low / out of scope under current rules
 
 12. **No API contract, design-pattern doc, or UX specification.**
     Evidence: `campusloop - 2` has `openapi.yaml` + `docs/design-patterns.md`, `CDD_Project - 4` has `UX_Design_Thinking_Spec.md`; ours relies on `AGENTS.md`, `docs/CODE_MAP.md`, `docs/EXPLAIN.md`.
-    Required: no code change; optionally add a short "scope decision and comparison" appendix to `Report/CampusLoop_Project_Report.md` explaining why an HTML-only app has no REST API and why classes/design patterns are avoided. Fits stack.
+    Required: no code change; optionally add a short "scope decision" note to `docs/EXPLAIN.md` explaining why an HTML-only app has no REST API and no ORM. Do not edit `Report/` (finished history).
 
-13. **Feature parity items explicitly excluded by the approved plan / fixed stack.**
+13. **Feature parity items outside the deployable-website scope.**
     Evidence: `CAMPUSLOOP - 3` (Gemma AI assistant), `CDD_Project - 4` (depreciation valuation + dealer pool + Docker/Prometheus), `campusloop - 5` (MongoDB, admin roles, chat), `Campusloop - 6` (LLM + deterministic lost-and-found matcher), `campusloop - 1` (Tkinter desktop), `campusloop - 7` (Streamlit).
-    Required: **no action** — keep in `campusloop-plan.md` §15 Future prospects. Implementing any of these needs a human decision to change `AGENTS.md` (forbidden ORM, classes, extra dependencies, JS, npm, async, threads) and the two-week novice scope.
+    Required: **no action** — keep in `campusloop-plan.md` §15 Future prospects. Implementing any of these needs an explicit step; the overhauled `AGENTS.md` still forbids ORM, async, background threads in the request path, CSS frameworks, CDN links, npm and frontend build steps, and allows new dependencies only when approved.
