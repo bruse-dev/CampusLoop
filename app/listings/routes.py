@@ -4,19 +4,23 @@
 
 from html import escape
 
-from flask import flash, redirect, request, session
+from flask import flash, redirect, request, send_from_directory, session
 
 from app.auth.service import get_current_user
+from app.config import UPLOAD_FOLDER
 from app.listings.cards import (build_availability_line, build_category_options,
                                 build_condition_options, build_deposit_line,
                                 build_filter_category_options,
                                 build_filter_mode_options, build_listing_cards,
-                                build_mode_options, build_mode_text,
-                                build_negotiable_badge, build_price_text,
-                                format_status, get_icon_for_category)
+                                build_listing_photo, build_mode_options,
+                                build_mode_text, build_negotiable_badge,
+                                build_price_text, format_status,
+                                get_icon_for_category)
 from app.listings.repository import (get_listings_by_owner,
                                      get_listings_for_college)
-from app.listings.service import check_listing_form, create_listing, get_listing
+from app.listings.service import (check_listing_form, check_listing_photo,
+                                  create_listing, get_listing,
+                                  save_listing_photo)
 from app.web.render import (build_csrf_input, is_valid_csrf, is_valid_id,
                             noindex_response, render)
 
@@ -131,7 +135,7 @@ def register_routes(app):
             "listing_detail",
             page_title=escape(listing["title"]) + " — CampusLoop",
             page_description=escape(listing["description"][:160]),
-            listing_icon=get_icon_for_category(listing["category"]),
+            listing_icon=build_listing_photo(listing) or get_icon_for_category(listing["category"]),
             listing_title=escape(listing["title"]),
             listing_negotiable_badge=build_negotiable_badge(listing),
             listing_status=format_status(listing["status"]),
@@ -174,9 +178,23 @@ def register_routes(app):
             session[FORM_SESSION_KEY] = read_listing_form(request.form)
             flash(error)
             return redirect("/listings/new")
-        create_listing(request.form, user)
+        photo = request.files.get('photo')
+        photo_error = check_listing_photo(photo)
+        if photo_error != '':
+            session[FORM_SESSION_KEY] = read_listing_form(request.form)
+            flash(photo_error)
+            return redirect("/listings/new")
+        photo_filename = save_listing_photo(photo)
+        create_listing(request.form, user, photo_filename)
         session.pop(FORM_SESSION_KEY, None)
         return redirect("/my-listings")
+
+    @app.get('/uploads/<path:filename>')
+    def uploaded_photo(filename):
+        user = get_current_user()
+        if user is None:
+            return redirect('/login')
+        return send_from_directory(UPLOAD_FOLDER, filename)
 
     @app.get("/my-listings")
     def my_listings():

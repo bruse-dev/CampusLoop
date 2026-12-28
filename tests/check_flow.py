@@ -3,11 +3,14 @@
 # then extra checks for signup, logout, CSRF, record rules, double reservation and form rules.
 # Run with: python -m tests.check_flow
 
+import io
 import re
 import sys
 
 from app import app
+from app.config import MAX_PHOTO_BYTES
 from app.db import create_tables
+from app.listings.repository import get_listings_by_owner
 from app.seed.run_seed import run_seed
 from app.transactions.repository import (confirm_participant, get_records_for_owner,
                                           insert_record_and_reserve_listing)
@@ -155,6 +158,7 @@ def main():
     check_cancel_rules()
     check_discover_filters()
     check_interest_message_rules()
+    check_listing_photo_rules()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -405,6 +409,51 @@ def check_interest_message_rules():
     second.post('/listings/6/interested', data={'csrf_token': long_token, 'quantity': '1', 'message': 'x' * 301})
     check('Message must be 300 characters or fewer.' in body_of(second, '/listings/6'), 'z46. overly long interest message is rejected')
     check('badge-status">Available<' in body_of(second, '/listings/6'), 'z47. rejected long message does not reserve the listing')
+
+
+def base_photo_listing_form(title):
+    return {'title': title, 'description': 'Photo test item', 'category': 'Electronics', 'mode': 'sell',
+            'price': '500', 'rent_per_hour': '', 'deposit_amount': '', 'condition': 'Good',
+            'pickup_area': 'Library gate', 'available_from': '', 'available_to': ''}
+
+
+def check_listing_photo_rules():
+    run_seed()
+    client = sign_in_new_client(1)
+    png_bytes = b'\x89PNG\r\n\x1a\n' + b'\x00' * 100
+    form = base_photo_listing_form('Photo camera')
+    form['photo'] = (io.BytesIO(png_bytes), 'camera.png')
+    token = get_csrf_token(client, '/listings/new')
+    response = client.post('/listings/create', data=dict(form, csrf_token=token), content_type='multipart/form-data')
+    owned = get_listings_by_owner(1)
+    saved = None
+    for item in owned:
+        if item['title'] == 'Photo camera':
+            saved = item
+    detail = body_of(client, '/listings/' + str(saved['id']))
+    check(response.status_code == 302 and saved['photo_filename'].endswith('.png') and 'listing-photo' in detail, 'z48. valid photo upload is stored and shown on listing detail')
+    image_response = client.get('/uploads/' + saved['photo_filename'])
+    check(image_response.status_code == 200 and image_response.data == png_bytes, 'z49. signed-in user can load the uploaded photo')
+    check(app.test_client().get('/uploads/' + saved['photo_filename']).status_code == 302, 'z50. uploaded photos require sign-in')
+    before = len(owned)
+    bad = base_photo_listing_form('Fake image')
+    bad['photo'] = (io.BytesIO(b'<script>alert(1)</script>'), 'evil.png')
+    token = get_csrf_token(client, '/listings/new')
+    client.post('/listings/create', data=dict(bad, csrf_token=token), content_type='multipart/form-data')
+    check('Photo must be a JPG, PNG, GIF or WebP image.' in body_of(client, '/listings/new') and len(get_listings_by_owner(1)) == before, 'z51. non-image file with image extension is rejected')
+    big = base_photo_listing_form('Big image')
+    big['photo'] = (io.BytesIO(b'\x89PNG\r\n\x1a\n' + b'\x00' * MAX_PHOTO_BYTES), 'big.png')
+    token = get_csrf_token(client, '/listings/new')
+    client.post('/listings/create', data=dict(big, csrf_token=token), content_type='multipart/form-data')
+    check('Photo must be 2 MB or smaller.' in body_of(client, '/listings/new') and len(get_listings_by_owner(1)) == before, 'z52. oversized photo is rejected')
+    no_photo = base_photo_listing_form('No photo item')
+    token = get_csrf_token(client, '/listings/new')
+    client.post('/listings/create', data=dict(no_photo, csrf_token=token))
+    newest = None
+    for item in get_listings_by_owner(1):
+        if item['title'] == 'No photo item':
+            newest = item
+    check(newest['photo_filename'] == '' and 'listing-photo' not in body_of(client, '/listings/' + str(newest['id'])), 'z53. listing without a photo still works with icon fallback')
 
 
 def check_stylesheets_load():

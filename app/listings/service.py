@@ -3,7 +3,10 @@
 # Called by: app/listings/routes.py, app/transactions/service.py, app/transactions/repository.py
 
 from datetime import datetime
+import os
+import secrets
 
+from app.config import MAX_PHOTO_BYTES, UPLOAD_FOLDER
 from app.listings.repository import get_listing_by_id
 from app.listings.repository import complete_listing
 from app.listings.repository import insert_listing
@@ -104,7 +107,53 @@ def check_listing_form(form):
     return ''
 
 
-def create_listing(form, owner):
+def detect_photo_extension(header):
+    if header.startswith(b'\xff\xd8\xff'):
+        return '.jpg'
+    if header.startswith(b'\x89PNG\r\n\x1a\n'):
+        return '.png'
+    if header.startswith(b'GIF87a') or header.startswith(b'GIF89a'):
+        return '.gif'
+    if header.startswith(b'RIFF') and header[8:12] == b'WEBP':
+        return '.webp'
+    return ''
+
+
+def photo_has_file(photo):
+    if photo is None:
+        return False
+    return photo.filename != ''
+
+
+def check_listing_photo(photo):
+    # Validate uploaded size and real image signature, never the client filename alone.
+    if not photo_has_file(photo):
+        return ''
+    photo.stream.seek(0, 2)
+    size = photo.stream.tell()
+    photo.stream.seek(0)
+    header = photo.stream.read(12)
+    photo.stream.seek(0)
+    if size <= 0 or size > MAX_PHOTO_BYTES:
+        return 'Photo must be 2 MB or smaller.'
+    if detect_photo_extension(header) == '':
+        return 'Photo must be a JPG, PNG, GIF or WebP image.'
+    return ''
+
+
+def save_listing_photo(photo):
+    if not photo_has_file(photo):
+        return ''
+    header = photo.stream.read(12)
+    photo.stream.seek(0)
+    extension = detect_photo_extension(header)
+    filename = secrets.token_hex(16) + extension
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    photo.save(os.path.join(UPLOAD_FOLDER, filename))
+    return filename
+
+
+def create_listing(form, owner, photo_filename=''):
     mode = form.get('mode', '')
     price = 0
     if mode == 'sell' and is_valid_amount(form.get('price', '')):
@@ -125,4 +174,4 @@ def create_listing(form, owner):
         available_from = ''
         available_to = ''
     created_at = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    return insert_listing(owner['id'], form.get('title', ''), form.get('description', ''), form.get('category', ''), mode, price, rent_per_hour, deposit, form.get('condition', ''), form.get('pickup_area', ''), negotiable, available_from, available_to, created_at)
+    return insert_listing(owner['id'], form.get('title', ''), form.get('description', ''), form.get('category', ''), mode, price, rent_per_hour, deposit, form.get('condition', ''), form.get('pickup_area', ''), negotiable, available_from, available_to, created_at, photo_filename)

@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS listings (
     available_from TEXT NOT NULL DEFAULT '',
     available_to TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'available',
+    photo_filename TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
     FOREIGN KEY (owner_id) REFERENCES users (id)
 );

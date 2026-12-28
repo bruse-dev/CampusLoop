@@ -45,13 +45,13 @@ def get_listing_by_id(listing_id):
         return row
 
 
-def insert_listing(owner_id, title, description, category, mode, price, rent_per_hour, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at):
+def insert_listing(owner_id, title, description, category, mode, price, rent_per_hour, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at, photo_filename=''):
     with closing(get_connection()) as connection:
         cursor = connection.cursor()
         # A new listing always starts as available.
         cursor.execute(
-            "INSERT INTO listings (owner_id, title, description, category, mode, price, rent_per_hour, deposit_amount_recorded, condition, pickup_area, negotiable, available_from, available_to, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?)",
-            (owner_id, title, description, category, mode, price, rent_per_hour, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at),
+            "INSERT INTO listings (owner_id, title, description, category, mode, price, rent_per_hour, deposit_amount_recorded, condition, pickup_area, negotiable, available_from, available_to, status, created_at, photo_filename) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?, ?)",
+            (owner_id, title, description, category, mode, price, rent_per_hour, deposit, condition, pickup_area, negotiable, available_from, available_to, created_at, photo_filename),
         )
         connection.commit()
         new_id = cursor.lastrowid

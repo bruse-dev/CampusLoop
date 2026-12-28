@@ -30,4 +30,8 @@ SECRET_KEY = get_secret_key()
 DATABASE_PATH = os.environ.get('DATABASE_PATH', '').strip()
 if not DATABASE_PATH:
     DATABASE_PATH = str(PROJECT_FOLDER / 'data' / 'campusloop.db')
+UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', '').strip()
+if not UPLOAD_FOLDER:
+    UPLOAD_FOLDER = str(PROJECT_FOLDER / 'data' / 'uploads')
+MAX_PHOTO_BYTES = 2 * 1024 * 1024
 SESSION_COOKIE_SECURE = env_flag('SESSION_COOKIE_SECURE', PRODUCTION)

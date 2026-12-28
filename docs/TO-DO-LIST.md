@@ -295,7 +295,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D7 — Cancel/withdraw path for `interested` records (Person C) — DONE 2026-12-29:** added `POST /records/<id>/cancel` with CSRF and participant checks; interested records can be cancelled by owner or recipient, cancellation makes the reserved listing available again, handed-over/completed records cannot be cancelled; updated transactions service/repo/cards/routes, `AGENTS.md`, docs and `tests/check_flow.py` (z31-z36). Addresses S2 #5.
 - **D8 — Category and sell/rent filters on `/discover` (A + B) — DONE 2026-12-29:** `GET /discover` now accepts `category` and `mode` query params alongside `search`; added visible SQL filter variants in `app/listings/repository.py`, option builders in `app/listings/cards.py`, native `select` fields in `app/web/pages/discover.html`, updated `AGENTS.md`, docs and `tests/check_flow.py` (z37-z42). Addresses S3 #7.
 - **D9 — Campus-safety note and optional interest message (A + B + C) — DONE 2026-12-29:** added public-meetup / no-payment-in-app safety notes to `listing_detail.html` and `interest_form.html`; added an optional plain-text `message` field (max 300 chars) on interest, stored on `transaction_records.message` via `?` SQL parameters and escaped on `my_records`. Updated `app/db.py`, transactions service/repo/cards, pages, docs and `tests/check_flow.py` (z43-z47). Note: local DBs created before D9 need a reseed (`python -m app.seed.run_seed`) to add the `message` column. Addresses S3 #9 and S3 #10 (no chat, ratings or verification added).
-- **D10 — Optional listing photos with upload validation (A + B):** S3 #8; allowed under the new rules, needs an upload route, size/type validation and an env-configured upload folder.
+- **D10 — Optional listing photos with upload validation (A + B) — DONE 2026-12-29:** added `UPLOAD_FOLDER` (`/data/uploads` on Render disk, `data/uploads` locally, gitignored) and `MAX_PHOTO_BYTES` (2 MB) in `app/config.py` with `MAX_CONTENT_LENGTH` on the Flask app; photo size and magic-byte validation (`check_listing_photo`) and random-name saving (`save_listing_photo`) in `app/listings/service.py`; `listings.photo_filename` column; `multipart/form-data` file input on `listing_form.html`; photo display on detail/cards with icon fallback; signed-in-only `GET /uploads/<filename>` serving; 413 handler flashes and redirects to `/listings/new`. Updated `render.yaml`, `.gitignore`, `AGENTS.md`, docs and `tests/check_flow.py` (z48-z53). Existing local DBs need one `python -m app.seed.run_seed` reset to add `photo_filename`. Addresses S3 #8.
 
 ### P3 — Documentation and history
 
@@ -315,6 +315,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D7 — Cancel/withdraw path (2026-12-29):** interested records can be cancelled safely and the listing becomes available again.
 - **D8 — Discover category/mode filters (2026-12-29):** `/discover` filters by search, category and sell/rent mode.
 - **D9 — Safety note and optional interest message (2026-12-29):** public-meetup safety notes on detail/interest form and a stored, escaped optional message on interest records.
+- **D10 — Optional listing photos (2026-12-29):** validated image uploads on new listings, stored on the persistent upload folder and served only to signed-in users.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -354,9 +355,9 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
    Evidence: `CAMPUSLOOP - 3` has category filters, `CDD_Project - 4` has category/mode/block filters, `campusloop - 5` has database-backed search; previously `GET /discover?search=` matched title only.
    Status: D8 added optional category and sell/rent `select` filters using visible SQL in `app/listings/repository.py` and native form fields in `discover.html` (updated `AGENTS.md` and `tests/check_flow.py`). Owners: A + B.
 
-8. **No item photos or richer listing evidence — active as D10.**
-   Evidence: `CAMPUSLOOP - 3` (photo feedback), `campusloop - 5` (uploads), `campusloop - 7` (image cards); our cards use a category icon only (`campusloop-plan.md` §15).
-   Required: add optional local image upload with size/type validation, a static route and an env-configured upload folder. Now allowed under the overhauled `AGENTS.md`; no waiver needed. Owners: A + B.
+8. **No item photos or richer listing evidence — CLOSED as D10 (2026-12-29).**
+   Evidence: `CAMPUSLOOP - 3` (photo feedback), `campusloop - 5` (uploads), `campusloop - 7` (image cards); previously our cards used a category icon only.
+   Status: D10 added optional local image upload with 2 MB size and file-signature validation, signed-in `GET /uploads/<filename>` serving, and env-configured `UPLOAD_FOLDER` (`/data/uploads` on Render's persistent disk). Owners: A + B.
 
 9. **No campus-safety / trust cues for meetups and handover — CLOSED for safety notes as D9 (2026-12-29).**
    Evidence: `CAMPUSLOOP - 3` gives campus safety reminders and discourages sharing private information; `campusloop - 5` has seller verification and trust levels; `CDD_Project - 4` has TrustLend and trust metrics.

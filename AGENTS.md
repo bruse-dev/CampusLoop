@@ -95,6 +95,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `GET /listings/new` — form (A)
 - `POST /listings/create` — create (A)
 - `GET /my-listings` — (A)
+- `GET /uploads/<filename>` — serve an uploaded listing photo to signed-in users (A)
 - `POST /listings/<id>/interested` — (C)
 - `GET /my-records` — (C)
 - `POST /records/<id>/handed-over` — (C)
@@ -111,8 +112,8 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `app/db.py`: `get_connection()`, `create_tables()`
 - `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `authenticate_user(email, password)` (row or `None`), `register_user(form)` (`(user_id, '')` or `(None, error)`)
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`, `get_user_by_email(email)`, `insert_user(name, email, college_id, password_hash)`
-- `app/listings/service.py`: `get_listing(listing_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
-- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `build_filter_mode_options(selected)`, `build_filter_category_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
+- `app/listings/service.py`: `get_listing(listing_id)`, `check_listing_form(form)`, `create_listing(form, owner)`, `check_listing_photo(photo)`, `save_listing_photo(photo)`
+- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `build_filter_mode_options(selected)`, `build_filter_category_options(selected)`, `build_listing_photo(listing)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `cancel_interest(record_id, user)`, `get_my_records(user_id)`
 - `app/web/render.py`: `render(page_name, **tokens)`, `noindex_response(response)`
 
@@ -139,7 +140,7 @@ Every full page has the standard skeleton and puts `{{header}}` first inside `<b
 
 ## CSS classes (exact names)
 
-`nav`, `nav-brand`, `nav-user`, `page`, `detail-box`, `card-grid`, `card`, `card-icon`, `card-title`, `card-meta`, `badge`, `badge-negotiable`, `badge-status`, `record-box`, `record-heading`, `form-box`, `form-row`, `search-row`, `inline-form`, `button`, `error-box`, `empty-message`, `footer`
+`nav`, `nav-brand`, `nav-user`, `page`, `detail-box`, `card-grid`, `card`, `card-icon`, `listing-photo`, `card-title`, `card-meta`, `badge`, `badge-negotiable`, `badge-status`, `record-box`, `record-heading`, `form-box`, `form-row`, `search-row`, `inline-form`, `button`, `error-box`, `empty-message`, `footer`
 
 ## Checks and history
 

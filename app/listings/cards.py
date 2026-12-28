@@ -77,10 +77,19 @@ def build_negotiable_badge(listing):
     return ""
 
 
+def build_listing_photo(listing):
+    if listing['photo_filename'] == '':
+        return ''
+    return '<img class="listing-photo" src="/uploads/' + escape(listing['photo_filename']) + '" alt="' + escape(listing['title']) + '">'
+
+
 def build_listing_cards(listings):
     cards_html = ""
     for listing in listings:
         icon = get_icon_for_category(listing["category"])
+        photo_html = build_listing_photo(listing)
+        if photo_html != '':
+            icon = photo_html
         title = escape(listing["title"])
         condition = escape(listing["condition"])
         mode_text = build_mode_text(listing)

@@ -10,6 +10,8 @@ services:
         generateValue: true
       - key: DATABASE_PATH
         value: /data/campusloop.db
+      - key: UPLOAD_FOLDER
+        value: /data/uploads
       - key: SESSION_COOKIE_SECURE
         value: "true"
       - key: PYTHON_VERSION

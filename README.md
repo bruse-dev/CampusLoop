@@ -18,11 +18,12 @@ All environment values have safe local defaults; never commit a `.env` file or d
 
 - `SECRET_KEY` — Flask session signing key. Required when `RENDER=true` or `FLASK_ENV=production` (startup fails loudly if unset); local default is `campusloop-demo-secret`.
 - `DATABASE_PATH` — SQLite file path; defaults to `data/campusloop.db`.
+- `UPLOAD_FOLDER` — folder for optional listing photos; defaults to `data/uploads` (gitignored). Photos must be JPG, PNG, GIF or WebP and at most 2 MB (`MAX_PHOTO_BYTES`), validated by file signature and stored under random names.
 - `SESSION_COOKIE_SECURE` — `true`/`1`/`yes`/`on` requires HTTPS cookies; defaults to `true` in production and `false` locally. `SESSION_COOKIE_HTTPONLY=True` and `SESSION_COOKIE_SAMESITE=Lax` are always set.
 
 ## Deploy on Render
 
-`render.yaml` defines a Python web service using `gunicorn app:app`, a generated `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, `/health` as the health check, and a 1 GB persistent disk mounted at `/data` with `DATABASE_PATH=/data/campusloop.db`. Connect the repository as a Blueprint; Render sets `RENDER=true`, so startup fails loudly if `SECRET_KEY` is missing. After the first deploy, run `python -m app.seed.run_seed` in the Render shell to create the demo colleges, users and listings.
+`render.yaml` defines a Python web service using `gunicorn app:app`, a generated `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, `/health` as the health check, and a 1 GB persistent disk mounted at `/data` with `DATABASE_PATH=/data/campusloop.db` and `UPLOAD_FOLDER=/data/uploads` (so both the database and uploaded photos survive redeploys). Connect the repository as a Blueprint; Render sets `RENDER=true`, so startup fails loudly if `SECRET_KEY` is missing. After the first deploy, run `python -m app.seed.run_seed` in the Render shell to create the demo colleges, users and listings. Local databases created before the `message` or `photo_filename` columns were added need one `python -m app.seed.run_seed` reset because `create_tables()` never alters existing tables.
 
 ## Behavior
 

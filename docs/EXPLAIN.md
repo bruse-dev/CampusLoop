@@ -1,19 +1,19 @@
 # EXPLAIN: one block per file
 
 app/__init__.py
-purpose: Creates the Flask app, sets secure session cookie flags, creates tables on startup, and registers the four route modules.
+purpose: Creates the Flask app, sets secure session cookie flags and the photo upload size cap, creates tables on startup, and registers the four route modules.
 called by: Flask through `app:app` (Gunicorn) or `flask --app app run --debug`.
-reads/writes: Reads `SECRET_KEY` and `SESSION_COOKIE_SECURE`; calls `create_tables()`; registers routes on the app object.
+reads/writes: Reads `SECRET_KEY`, `SESSION_COOKIE_SECURE` and `MAX_PHOTO_BYTES`; calls `create_tables()`; registers routes on the app object.
 breaks if removed: The app cannot start, tables are not ensured, and no routes exist.
 
 app/config.py
-purpose: Reads environment-based settings and requires `SECRET_KEY` in production.
-called by: `app/__init__.py`, `app/db.py`, `app/auth/service.py`, `app/seed/run_seed.py`.
-reads/writes: Reads `SECRET_KEY`, `DATABASE_PATH`, `SESSION_COOKIE_SECURE`, `RENDER` and `FLASK_ENV`; defines constants only.
-breaks if removed: Startup, database access, auth, and seeding lose their settings.
+purpose: Reads environment-based settings, photo upload folder/limit, and requires `SECRET_KEY` in production.
+called by: `app/__init__.py`, `app/db.py`, `app/auth/service.py`, `app/seed/run_seed.py`, `app/listings/service.py`, `app/listings/routes.py`.
+reads/writes: Reads `SECRET_KEY`, `DATABASE_PATH`, `UPLOAD_FOLDER`, `SESSION_COOKIE_SECURE`, `RENDER` and `FLASK_ENV`; defines `MAX_PHOTO_BYTES` and constants only.
+breaks if removed: Startup, database access, uploads, auth, and seeding lose their settings.
 
 app/db.py
-purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables without wiping data (including optional interest `message` on `transaction_records`).
+purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables without wiping data (including optional interest `message` on `transaction_records` and `photo_filename` on `listings`).
 called by: `app/__init__.py` at startup, all repositories, and `app/seed/run_seed.py`.
 reads/writes: Reads `DATABASE_PATH`; creates the data folder if needed; reads and writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
 breaks if removed: All database reads and writes fail.
@@ -55,25 +55,25 @@ reads/writes: None.
 breaks if removed: `app.listings` imports may fail.
 
 app/listings/repository.py
-purpose: Runs listing queries (including category/mode filters on discover), inserts new listings, and exposes guarded status writes.
+purpose: Runs listing queries (including category/mode filters on discover), inserts new listings with optional `photo_filename`, and exposes guarded status writes.
 called by: `app/listings/routes.py`, `app/listings/service.py`.
 reads/writes: Reads and writes the `listings` table; reads `users` to attach owner names.
 breaks if removed: Discover, detail, creation, and reservation/completion updates fail.
 
 app/listings/service.py
-purpose: Provides listing reads, validation, creation, datetime checks, and write helpers for transaction flows.
+purpose: Provides listing reads, validation, creation, photo size/signature validation and saving into `UPLOAD_FOLDER`, datetime checks, and write helpers for transaction flows.
 called by: `app/listings/routes.py`, `app/transactions/service.py`, `app/transactions/repository.py`.
 reads/writes: Reads forms and calls the listings repository.
 breaks if removed: Listing pages, validation, and guarded transaction updates fail.
 
 app/listings/cards.py
-purpose: Builds listing cards, prices, dates, statuses, icons, badges, and listing/filter form option HTML.
+purpose: Builds listing cards, prices, dates, statuses, category icons or uploaded photo images, badges, and listing/filter form option HTML.
 called by: `app/listings/routes.py`.
 reads/writes: Reads listing rows and constants; writes HTML strings with escaped user values.
 breaks if removed: Discover, detail, and listing form display helpers disappear.
 
 app/listings/routes.py
-purpose: Registers discover, detail, new-listing, create-listing, and my-listings routes.
+purpose: Registers discover, detail, new-listing, create-listing (with optional photo upload), `/uploads/<filename>` photo serving, and my-listings routes.
 called by: `app/__init__.py`.
 reads/writes: Reads requests and session user; reads and writes listings through repository and service; renders pages.
 breaks if removed: All listing pages and actions stop working.
@@ -133,10 +133,10 @@ reads/writes: Reads HTML files, session, flash messages, and the current user.
 breaks if removed: No page can render.
 
 app/web/routes.py
-purpose: Registers the home route, `/health`, `/robots.txt`, `/sitemap.xml`, and the styled global 404 handler.
+purpose: Registers the home route, `/health`, `/robots.txt` (disallows `/uploads/`), `/sitemap.xml`, the styled global 404 handler, and the 413 too-large handler.
 called by: `app/__init__.py`.
-reads/writes: Reads the home and not_found pages through `render()` and builds the health, plain text and XML crawler responses.
-breaks if removed: `GET /`, `/health`, crawler files, and the styled 404 page stop working.
+reads/writes: Reads the home and not_found pages through `render()` and builds the health, plain text, XML crawler and error responses.
+breaks if removed: `GET /`, `/health`, crawler files, and styled error pages stop working.
 
 app/web/pages/header.html
 purpose: Shows navigation, the signed-in state with logout form or signed-out auth links, and flashed errors.
@@ -163,7 +163,7 @@ reads/writes: None.
 breaks if removed: Users cannot open the registration form.
 
 app/web/pages/discover.html
-purpose: Shows the search form and listing cards for the signed-in student's college.
+purpose: Shows the search/category/mode filter form and listing cards for the signed-in student's college.
 called by: The discover route.
 reads/writes: None.
 breaks if removed: Discover cannot display listings.
@@ -181,7 +181,7 @@ reads/writes: None.
 breaks if removed: Users cannot submit interest.
 
 app/web/pages/listing_form.html
-purpose: Shows the listing creation form with placeholders and preserved values.
+purpose: Shows the multipart listing creation form (including optional photo upload) with placeholders and preserved values.
 called by: The new-listing route.
 reads/writes: None.
 breaks if removed: Users cannot create listings.
