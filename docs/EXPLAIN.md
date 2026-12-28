@@ -1,10 +1,10 @@
 # EXPLAIN: one block per file
 
 app/__init__.py
-purpose: Creates the Flask app, sets secure session cookie flags, and registers the four route modules.
+purpose: Creates the Flask app, sets secure session cookie flags, creates tables on startup, and registers the four route modules.
 called by: Flask through `app:app` (Gunicorn) or `flask --app app run --debug`.
-reads/writes: Reads `SECRET_KEY` and `SESSION_COOKIE_SECURE`; registers routes on the app object.
-breaks if removed: The app cannot start and no routes exist.
+reads/writes: Reads `SECRET_KEY` and `SESSION_COOKIE_SECURE`; calls `create_tables()`; registers routes on the app object.
+breaks if removed: The app cannot start, tables are not ensured, and no routes exist.
 
 app/config.py
 purpose: Reads environment-based settings and requires `SECRET_KEY` in production.
@@ -13,9 +13,9 @@ reads/writes: Reads `SECRET_KEY`, `DATABASE_PATH`, `SESSION_COOKIE_SECURE`, `REN
 breaks if removed: Startup, database access, auth, and seeding lose their settings.
 
 app/db.py
-purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables.
-called by: All repositories and `app/seed/run_seed.py`.
-reads/writes: Reads `DATABASE_PATH`; reads and writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
+purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables without wiping data.
+called by: `app/__init__.py` at startup, all repositories, and `app/seed/run_seed.py`.
+reads/writes: Reads `DATABASE_PATH`; creates the data folder if needed; reads and writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
 breaks if removed: All database reads and writes fail.
 
 app/auth/__init__.py

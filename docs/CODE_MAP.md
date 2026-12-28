@@ -2,7 +2,7 @@
 
 - `app/__init__.py`: Creates the Flask app and registers all route modules.
 - `app/config.py`: Reads env-based secret key, database path and cookie security flag; requires `SECRET_KEY` in production.
-- `app/db.py`: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables.
+- `app/db.py`: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables if missing.
 - `app/auth/`: Password authentication, registration, signed-session helpers, and the `/login` / `/signup` / `/logout` routes.
 - `app/users/repository.py`: Reads users by id or email and inserts new accounts.
 - `app/listings/`: Listing SQL, validation, creation, card/display helpers, and listing routes.

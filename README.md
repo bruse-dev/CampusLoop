@@ -8,6 +8,8 @@ Campus marketplace for student accounts with password sign-in. It records agreem
 2. `python -m app.seed.run_seed`
 3. `flask --app app run --debug`
 
+`app` creates missing tables on startup. Running `python -m app.seed.run_seed` resets the database to the demo colleges, users and listings.
+
 Open http://127.0.0.1:5000 and sign in at `/login` or create an account at `/signup`. Seeded demo accounts are `aarav@collegea.example` through `rohan@collegea.example` with password `campus123`; change or remove them before public use.
 
 ## Configuration

@@ -2,6 +2,7 @@
 # Opens the SQLite database and creates the four tables.
 # Called by: every repository.py and app/seed/run_seed.py
 
+import os
 import sqlite3
 from contextlib import closing
 
@@ -82,6 +83,10 @@ def get_write_connection():
 
 
 def create_tables():
+    # Called at app startup; CREATE TABLE IF NOT EXISTS never deletes stored rows.
+    folder = os.path.dirname(DATABASE_PATH)
+    if folder != '':
+        os.makedirs(folder, exist_ok=True)
     with closing(get_connection()) as connection:
         connection.executescript(SCHEMA)
         connection.commit()

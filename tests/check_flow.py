@@ -7,6 +7,7 @@ import re
 import sys
 
 from app import app
+from app.db import create_tables
 from app.seed.run_seed import run_seed
 from app.transactions.repository import (confirm_participant, get_records_for_owner,
                                           insert_record_and_reserve_listing)
@@ -150,6 +151,7 @@ def main():
     check_listing_form_rules()
     check_date_rules()
     check_signup_rules()
+    check_persistence()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -325,6 +327,19 @@ def check_signup_rules():
     token = get_csrf_token(dupe, '/signup')
     dupe.post('/signup', data=dict(form, csrf_token=token))
     check('That email is already registered.' in body_of(dupe, '/signup'), 'z29. duplicate email is rejected')
+
+
+def check_persistence():
+    run_seed()
+    client = app.test_client()
+    form = {'name': 'Persist User', 'email': 'persist@collegea.example', 'password': 'password123'}
+    token = get_csrf_token(client, '/signup')
+    client.post('/signup', data=dict(form, csrf_token=token))
+    create_tables()
+    again = app.test_client()
+    token = get_csrf_token(again, '/login')
+    again.post('/login', data={'csrf_token': token, 'email': form['email'], 'password': form['password']})
+    check(again.get('/discover').status_code == 200, 'z30. startup create_tables keeps existing accounts')
 
 
 def check_stylesheets_load():

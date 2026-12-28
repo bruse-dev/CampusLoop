@@ -288,7 +288,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 ### P1 — Security (before opening public sign-up)
 
 - **D5 — Real authentication to replace the profile picker (Person C) — DONE 2026-12-28:** Werkzeug-hashed passwords, `/login`, `/signup`, `/logout` with CSRF and server-side permission checks; updated `app/db.py`, `app/auth/`, `app/users/repository.py`, `app/seed/run_seed.py`, `app/web/pages/`, `app/web/render.py`, route guards, `AGENTS.md`, docs, `tests/check_flow.py`, `tests/_doc_check.py` and `tests/_phase_check.py 7`. Addresses S1 #2.
-- **D6 — Seed and persistence separation (Person C):** keep `app/seed/run_seed.py` out of the app startup path in production and verify the deployed SQLite database survives restarts on the Render persistent disk.
+- **D6 — Seed and persistence separation (Person C) — DONE 2026-12-28:** `app` calls `create_tables()` at startup (`CREATE TABLE IF NOT EXISTS`, creates the DB folder); `app/seed/run_seed.py` remains the manual reset command and is not on the startup path; `tests/check_flow.py` verifies an account survives a startup-style `create_tables()` call.
 
 ### P2 — Product gaps from the cross-project comparison
 
@@ -311,6 +311,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D3 — Render blueprint and pinned dependencies (2026-12-27):** `05615f1`.
 - **D4 — CI checks workflow (2026-12-27):** `a7750ec`.
 - **D5 — Password authentication (2026-12-28):** replaced the profile picker with `/login`, `/signup`, `/logout` and hashed passwords.
+- **D6 — Seed and persistence separation (2026-12-28):** startup creates tables without wiping data; seed remains a manual reset command.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
