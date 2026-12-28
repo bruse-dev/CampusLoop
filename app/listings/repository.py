@@ -7,13 +7,29 @@ from contextlib import closing
 from app.db import get_connection
 
 
-def get_listings_for_college(college_id, search_text):
+def get_listings_for_college(college_id, search_text, category='', mode=''):
     with closing(get_connection()) as connection:
         cursor = connection.cursor()
-        cursor.execute(
-            "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id = ? AND listings.status = 'available' AND listings.title LIKE ? ORDER BY listings.created_at DESC",
-            (college_id, "%" + search_text + "%"),
-        )
+        if category == '' and mode == '':
+            cursor.execute(
+                "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id = ? AND listings.status = 'available' AND listings.title LIKE ? ORDER BY listings.created_at DESC",
+                (college_id, "%" + search_text + "%"),
+            )
+        elif category != '' and mode == '':
+            cursor.execute(
+                "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id = ? AND listings.status = 'available' AND listings.category = ? AND listings.title LIKE ? ORDER BY listings.created_at DESC",
+                (college_id, category, "%" + search_text + "%"),
+            )
+        elif category == '' and mode != '':
+            cursor.execute(
+                "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id = ? AND listings.status = 'available' AND listings.mode = ? AND listings.title LIKE ? ORDER BY listings.created_at DESC",
+                (college_id, mode, "%" + search_text + "%"),
+            )
+        else:
+            cursor.execute(
+                "SELECT listings.*, users.name AS owner_name FROM listings JOIN users ON users.id = listings.owner_id WHERE users.college_id = ? AND listings.status = 'available' AND listings.category = ? AND listings.mode = ? AND listings.title LIKE ? ORDER BY listings.created_at DESC",
+                (college_id, category, mode, "%" + search_text + "%"),
+            )
         rows = cursor.fetchall()
         return rows
 

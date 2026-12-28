@@ -90,7 +90,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `GET /signup` — registration form (C)
 - `POST /signup` — create account and sign in (C)
 - `POST /logout` — sign out (C)
-- `GET /discover` — list, and `?search=` (A)
+- `GET /discover` — list, and `?search=`, `?category=`, `?mode=` (A)
 - `GET /listings/<id>` — detail (A)
 - `GET /listings/new` — form (A)
 - `POST /listings/create` — create (A)
@@ -112,7 +112,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `app/auth/service.py`: `get_current_user()` (row with `id`, `name`, `college_id`, or `None`), `sign_in_user(user_id)`, `sign_out_user()`, `authenticate_user(email, password)` (row or `None`), `register_user(form)` (`(user_id, '')` or `(None, error)`)
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`, `get_user_by_email(email)`, `insert_user(name, email, college_id, password_hash)`
 - `app/listings/service.py`: `get_listing(listing_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
-- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
+- `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `build_filter_mode_options(selected)`, `build_filter_category_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
 - `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `cancel_interest(record_id, user)`, `get_my_records(user_id)`
 - `app/web/render.py`: `render(page_name, **tokens)`, `noindex_response(response)`
 
@@ -127,7 +127,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `home`: `page_title`, `page_description`, `canonical_url`
 - `login`: `page_title`, `page_description`, `canonical_url`, `csrf_input`
 - `signup`: `page_title`, `page_description`, `canonical_url`, `csrf_input`
-- `discover`: `page_title`, `page_description`, `canonical_url`, `search_text`, `listing_cards`, `discover_empty_message`
+- `discover`: `page_title`, `page_description`, `canonical_url`, `search_text`, `category_options`, `mode_options`, `listing_cards`, `discover_empty_message`
 - `listing_detail`: `page_title`, `page_description`, `canonical_url`, `listing_icon`, `listing_title`, `listing_negotiable_badge`, `listing_status`, `listing_description`, `listing_category`, `listing_mode_text`, `listing_price_text`, `listing_deposit`, `listing_condition`, `listing_pickup_area`, `owner_name`, `availability_line`, `interest_section`
 - `interest_form` (fragment): `csrf_input`, `listing_id`, `rent_fields`
 - `listing_form`: `page_title`, `page_description`, `canonical_url`, `csrf_input`, `title_value`, `description_value`, `category_options`, `mode_options`, `price_value`, `rent_per_hour_value`, `deposit_value`, `condition_options`, `pickup_area_value`, `negotiable_label`, `negotiable_checked`, `available_from_value`, `available_to_value`

@@ -293,7 +293,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 ### P2 — Product gaps from the cross-project comparison
 
 - **D7 — Cancel/withdraw path for `interested` records (Person C) — DONE 2026-12-29:** added `POST /records/<id>/cancel` with CSRF and participant checks; interested records can be cancelled by owner or recipient, cancellation makes the reserved listing available again, handed-over/completed records cannot be cancelled; updated transactions service/repo/cards/routes, `AGENTS.md`, docs and `tests/check_flow.py` (z31-z36). Addresses S2 #5.
-- **D8 — Category and sell/rent filters on `/discover` (A + B):** S3 #7.
+- **D8 — Category and sell/rent filters on `/discover` (A + B) — DONE 2026-12-29:** `GET /discover` now accepts `category` and `mode` query params alongside `search`; added visible SQL filter variants in `app/listings/repository.py`, option builders in `app/listings/cards.py`, native `select` fields in `app/web/pages/discover.html`, updated `AGENTS.md`, docs and `tests/check_flow.py` (z37-z42). Addresses S3 #7.
 - **D9 — Campus-safety note and optional interest message (A + B + C):** S3 #9 and S3 #10.
 - **D10 — Optional listing photos with upload validation (A + B):** S3 #8; allowed under the new rules, needs an upload route, size/type validation and an env-configured upload folder.
 
@@ -313,6 +313,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D5 — Password authentication (2026-12-28):** replaced the profile picker with `/login`, `/signup`, `/logout` and hashed passwords.
 - **D6 — Seed and persistence separation (2026-12-28):** startup creates tables without wiping data; seed remains a manual reset command.
 - **D7 — Cancel/withdraw path (2026-12-29):** interested records can be cancelled safely and the listing becomes available again.
+- **D8 — Discover category/mode filters (2026-12-29):** `/discover` filters by search, category and sell/rent mode.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -348,9 +349,9 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
 
 ### S3 — Medium
 
-7. **Discover search is title-only; no category or mode filter.**
-   Evidence: `CAMPUSLOOP - 3` has category filters, `CDD_Project - 4` has category/mode/block filters, `campusloop - 5` has database-backed search; our `GET /discover?search=` matches title only.
-   Required: add optional category and sell/rent `select` filters using visible SQL in `app/listings/repository.py` and native form fields in `discover.html` (update `AGENTS.md` and `tests/check_flow.py`). Active as D8. Owners: A + B.
+7. **Discover search is title-only; no category or mode filter — CLOSED as D8 (2026-12-29).**
+   Evidence: `CAMPUSLOOP - 3` has category filters, `CDD_Project - 4` has category/mode/block filters, `campusloop - 5` has database-backed search; previously `GET /discover?search=` matched title only.
+   Status: D8 added optional category and sell/rent `select` filters using visible SQL in `app/listings/repository.py` and native form fields in `discover.html` (updated `AGENTS.md` and `tests/check_flow.py`). Owners: A + B.
 
 8. **No item photos or richer listing evidence — active as D10.**
    Evidence: `CAMPUSLOOP - 3` (photo feedback), `campusloop - 5` (uploads), `campusloop - 7` (image cards); our cards use a category icon only (`campusloop-plan.md` §15).

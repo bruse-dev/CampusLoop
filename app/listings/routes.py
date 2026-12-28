@@ -9,10 +9,11 @@ from flask import flash, redirect, request, session
 from app.auth.service import get_current_user
 from app.listings.cards import (build_availability_line, build_category_options,
                                 build_condition_options, build_deposit_line,
-                                build_listing_cards, build_mode_options,
-                                build_mode_text, build_negotiable_badge,
-                                build_price_text, format_status,
-                                get_icon_for_category)
+                                build_filter_category_options,
+                                build_filter_mode_options, build_listing_cards,
+                                build_mode_options, build_mode_text,
+                                build_negotiable_badge, build_price_text,
+                                format_status, get_icon_for_category)
 from app.listings.repository import (get_listings_by_owner,
                                      get_listings_for_college)
 from app.listings.service import check_listing_form, create_listing, get_listing
@@ -104,15 +105,17 @@ def register_routes(app):
         if user is None:
             return redirect('/login')
         search_text = request.args.get("search", "").strip()
-        listings = get_listings_for_college(user["college_id"], search_text)
+        category = request.args.get("category", "").strip()
+        mode = request.args.get("mode", "").strip()
+        listings = get_listings_for_college(user["college_id"], search_text, category, mode)
         cards = build_listing_cards(listings)
         empty_message = ""
         if cards == "":
-            if search_text != "":
-                empty_message = '<p class="empty-message">No listings match your search.</p>'
+            if search_text != "" or category != "" or mode != "":
+                empty_message = '<p class="empty-message">No listings match your filters. Try a different search, category or mode.</p>'
             else:
                 empty_message = '<p class="empty-message">No listings yet.</p>'
-        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", canonical_url="/discover", search_text=escape(search_text), listing_cards=cards, discover_empty_message=empty_message)
+        return render("discover", page_title="Discover listings — CampusLoop", page_description="Browse items listed by students in your college.", canonical_url="/discover", search_text=escape(search_text), category_options=build_filter_category_options(category), mode_options=build_filter_mode_options(mode), listing_cards=cards, discover_empty_message=empty_message)
 
     @app.get("/listings/<int:listing_id>")
     def listing_detail(listing_id):

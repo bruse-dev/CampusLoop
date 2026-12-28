@@ -55,7 +55,7 @@ reads/writes: None.
 breaks if removed: `app.listings` imports may fail.
 
 app/listings/repository.py
-purpose: Runs listing queries, inserts new listings, and exposes guarded status writes.
+purpose: Runs listing queries (including category/mode filters on discover), inserts new listings, and exposes guarded status writes.
 called by: `app/listings/routes.py`, `app/listings/service.py`.
 reads/writes: Reads and writes the `listings` table; reads `users` to attach owner names.
 breaks if removed: Discover, detail, creation, and reservation/completion updates fail.
@@ -67,7 +67,7 @@ reads/writes: Reads forms and calls the listings repository.
 breaks if removed: Listing pages, validation, and guarded transaction updates fail.
 
 app/listings/cards.py
-purpose: Builds listing cards, prices, dates, statuses, icons, badges, and form option HTML.
+purpose: Builds listing cards, prices, dates, statuses, icons, badges, and listing/filter form option HTML.
 called by: `app/listings/routes.py`.
 reads/writes: Reads listing rows and constants; writes HTML strings with escaped user values.
 breaks if removed: Discover, detail, and listing form display helpers disappear.

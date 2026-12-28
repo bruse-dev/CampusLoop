@@ -119,6 +119,20 @@ def build_category_options(selected=''):
     return options
 
 
+def build_filter_mode_options(selected=''):
+    options = '<option value="">All modes</option>'
+    options = options + build_option('sell', 'Sell', selected)
+    options = options + build_option('rent', 'Rent', selected)
+    return options
+
+
+def build_filter_category_options(selected=''):
+    options = '<option value="">All categories</option>'
+    for name in CATEGORY_NAMES:
+        options = options + build_option(name, name, selected)
+    return options
+
+
 def build_condition_options(selected=''):
     options = '<option value="">Choose a condition</option>'
     for name in CONDITION_NAMES:

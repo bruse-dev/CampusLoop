@@ -153,6 +153,7 @@ def main():
     check_signup_rules()
     check_persistence()
     check_cancel_rules()
+    check_discover_filters()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -366,6 +367,23 @@ def check_persistence():
     token = get_csrf_token(again, '/login')
     again.post('/login', data={'csrf_token': token, 'email': form['email'], 'password': form['password']})
     check(again.get('/discover').status_code == 200, 'z30. startup create_tables keeps existing accounts')
+
+
+def check_discover_filters():
+    run_seed()
+    client = sign_in_new_client(1)
+    sell_page = body_of(client, '/discover?mode=sell')
+    check('Scientific calculator' in sell_page and 'Mini drafter' in sell_page and 'LAN cable' not in sell_page, 'z37. discover mode=sell shows only sell listings')
+    rent_page = body_of(client, '/discover?mode=rent')
+    check('LAN cable' in rent_page and 'Lab coat' in rent_page and 'Scientific calculator' not in rent_page, 'z38. discover mode=rent shows only rent listings')
+    cat_page = body_of(client, '/discover?category=Electronics')
+    check('Scientific calculator' in cat_page and 'LAN cable' in cat_page and 'Lab coat' not in cat_page, 'z39. discover category filter shows only matching category')
+    both_page = body_of(client, '/discover?category=Electronics&mode=rent')
+    check('LAN cable' in both_page and 'Scientific calculator' not in both_page, 'z40. discover category and mode filters work together')
+    search_filter = body_of(client, '/discover?search=cable&mode=sell')
+    check('No listings match your filters' in search_filter, 'z41. discover search and mode filter narrow results')
+    selected_page = body_of(client, '/discover?category=Electronics&mode=rent')
+    check('value="Electronics" selected' in selected_page and 'value="rent" selected' in selected_page, 'z42. discover filter selects keep the chosen values')
 
 
 def check_stylesheets_load():

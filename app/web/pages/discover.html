@@ -17,7 +17,7 @@
 <main class="page">
 <h1>Discover</h1>
 <p class="page-subtitle">Browse items listed by students in your college.</p>
-<form class="search-row" method="get" action="/discover"><label class="search-label" for="search">Search by title</label><input type="text" id="search" name="search" value="{{search_text}}" placeholder="Search by title"><button class="button" type="submit">Search</button></form>
+<form class="search-row" method="get" action="/discover"><label class="search-label" for="search">Search by title</label><input type="text" id="search" name="search" value="{{search_text}}" placeholder="Search by title"><label class="search-label" for="category">Category</label><select id="category" name="category">{{category_options}}</select><label class="search-label" for="mode">Mode</label><select id="mode" name="mode">{{mode_options}}</select><button class="button" type="submit">Search</button></form>
 <h2>Listings</h2>
 <div class="card-grid">{{listing_cards}}</div>
 {{discover_empty_message}}
