@@ -40,6 +40,30 @@ def mark_handed_over_if_owner(record_id, user_id):
         return changed
 
 
+def cancel_record_if_interested(record_id, user_id):
+    with closing(get_write_connection()) as connection:
+        record = connection.execute(
+            'SELECT * FROM transaction_records WHERE id = ?',
+            (record_id,),
+        ).fetchone()
+        if record is None or record['status'] != 'interested':
+            connection.rollback()
+            return 'not_ready'
+        if user_id != record['owner_id'] and user_id != record['recipient_id']:
+            connection.rollback()
+            return 'forbidden'
+        connection.execute(
+            "UPDATE transaction_records SET status = 'cancelled' WHERE id = ? AND status = 'interested'",
+            (record_id,),
+        )
+        connection.execute(
+            "UPDATE listings SET status = 'available' WHERE id = ? AND status = 'reserved'",
+            (record['listing_id'],),
+        )
+        connection.commit()
+        return ''
+
+
 def confirm_participant(record_id, user_id, now):
     with closing(get_write_connection()) as connection:
         record = connection.execute(

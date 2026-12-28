@@ -22,16 +22,20 @@ def format_record_status(text):
         return 'Handed over'
     if text == 'completed':
         return 'Completed'
+    if text == 'cancelled':
+        return 'Cancelled'
     return escape(text)
 
 
 def build_action_buttons(record, viewer_id):
     record_id = str(record['id'])
     csrf_input = build_csrf_input()
-    if record['status'] == 'interested' and viewer_id == record['owner_id']:
-        return '<form method="post" action="/records/' + record_id + '/handed-over" class="inline-form">' + csrf_input + '<button class="button" type="submit">Mark as handed over</button> </form>'
-    if record['status'] == 'interested' and viewer_id == record['recipient_id']:
-        return '<p class="empty-message">Waiting for the owner to hand over.</p>'
+    if record['status'] == 'interested':
+        cancel_form = '<form method="post" action="/records/' + record_id + '/cancel" class="inline-form">' + csrf_input + '<button class="button" type="submit">Cancel request</button></form>'
+        if viewer_id == record['owner_id']:
+            return '<form method="post" action="/records/' + record_id + '/handed-over" class="inline-form">' + csrf_input + '<button class="button" type="submit">Mark as handed over</button> </form>' + cancel_form
+        if viewer_id == record['recipient_id']:
+            return '<p class="empty-message">Waiting for the owner to hand over.</p>' + cancel_form
     if record['status'] == 'handed_over':
         already_confirmed = False
         if viewer_id == record['owner_id'] and record['owner_confirmed_at'] != '':

@@ -5,7 +5,8 @@
 from datetime import datetime
 
 from app.listings.service import get_listing, is_valid_datetime_text
-from app.transactions.repository import (confirm_participant, get_record_by_id,
+from app.transactions.repository import (cancel_record_if_interested,
+                                          confirm_participant, get_record_by_id,
                                           get_records_for_owner,
                                           get_records_for_recipient,
                                           insert_record_and_reserve_listing,
@@ -146,4 +147,18 @@ def confirm_completion(record_id, user):
         return 'You are not part of this record.'
     if result == 'not_ready':
         return 'Handover must happen before confirming.'
+    return ''
+
+
+def cancel_interest(record_id, user):
+    record = get_record_by_id(record_id)
+    if record is None:
+        return 'Record not found.'
+    if record['status'] != 'interested':
+        return 'Only an interested record can be cancelled.'
+    result = cancel_record_if_interested(record_id, user['id'])
+    if result == 'forbidden':
+        return 'You are not part of this record.'
+    if result == 'not_ready':
+        return 'Only an interested record can be cancelled.'
     return ''

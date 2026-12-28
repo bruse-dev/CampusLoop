@@ -85,25 +85,25 @@ reads/writes: None.
 breaks if removed: `app.transactions` imports may fail.
 
 app/transactions/repository.py
-purpose: Runs SQL on `transaction_records` and calls listing service helpers for guarded status changes.
+purpose: Runs SQL on `transaction_records` and calls listing service helpers for guarded status changes, including cancellation.
 called by: `app/transactions/service.py`.
-reads/writes: Reads and writes `transaction_records`; delegates listing writes through `app/listings/service.py`.
-breaks if removed: Interest, handover, and completion cannot be stored.
+reads/writes: Reads and writes `transaction_records`; makes cancelled reservations available again; delegates listing writes through `app/listings/service.py`.
+breaks if removed: Interest, cancel, handover, and completion cannot be stored.
 
 app/transactions/service.py
-purpose: Applies interest rules, hourly rent pricing, record display enrichment, and completion rules.
+purpose: Applies interest rules, hourly rent pricing, record display enrichment, cancel, and completion rules.
 called by: `app/transactions/routes.py`.
 reads/writes: Reads listings and users through owning-module APIs; writes records through the transactions repository.
-breaks if removed: Interest, rent calculation, record pages, handover, and confirmation fail.
+breaks if removed: Interest, rent calculation, record pages, cancel, handover, and confirmation fail.
 
 app/transactions/cards.py
-purpose: Builds record box HTML and the handover/confirm action buttons.
+purpose: Builds record box HTML and the handover/confirm/cancel action buttons.
 called by: `app/transactions/routes.py`.
 reads/writes: Reads record dictionaries; writes escaped HTML strings.
 breaks if removed: My records loses details and action buttons.
 
 app/transactions/routes.py
-purpose: Registers interest, my-records, handover, and confirmation routes.
+purpose: Registers interest, my-records, handover, confirmation and cancel routes.
 called by: `app/__init__.py`.
 reads/writes: Reads requests and session user; writes records through the service; renders pages.
 breaks if removed: Transaction pages and actions stop working.

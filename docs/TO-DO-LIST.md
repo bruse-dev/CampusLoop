@@ -292,7 +292,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 
 ### P2 — Product gaps from the cross-project comparison
 
-- **D7 — Cancel/withdraw path for `interested` records (Person C):** S2 #5.
+- **D7 — Cancel/withdraw path for `interested` records (Person C) — DONE 2026-12-29:** added `POST /records/<id>/cancel` with CSRF and participant checks; interested records can be cancelled by owner or recipient, cancellation makes the reserved listing available again, handed-over/completed records cannot be cancelled; updated transactions service/repo/cards/routes, `AGENTS.md`, docs and `tests/check_flow.py` (z31-z36). Addresses S2 #5.
 - **D8 — Category and sell/rent filters on `/discover` (A + B):** S3 #7.
 - **D9 — Campus-safety note and optional interest message (A + B + C):** S3 #9 and S3 #10.
 - **D10 — Optional listing photos with upload validation (A + B):** S3 #8; allowed under the new rules, needs an upload route, size/type validation and an env-configured upload folder.
@@ -312,6 +312,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D4 — CI checks workflow (2026-12-27):** `a7750ec`.
 - **D5 — Password authentication (2026-12-28):** replaced the profile picker with `/login`, `/signup`, `/logout` and hashed passwords.
 - **D6 — Seed and persistence separation (2026-12-28):** startup creates tables without wiping data; seed remains a manual reset command.
+- **D7 — Cancel/withdraw path (2026-12-29):** interested records can be cancelled safely and the listing becomes available again.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -337,9 +338,9 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
    Evidence: `campusloop - 2`, `CDD_Project - 4`, `campusloop - 5`, and `Campusloop - 6` all have pytest suites, and 2, 4, 5 have GitHub Actions workflows; our repo has `tests/check_flow.py`, `tests/_doc_check.py`, `tests/_phase_check.py` but no workflow.
    Required: add a GitHub Actions workflow that runs `python -m tests.check_flow` and `python tests/_doc_check.py` on push/PR, and document it in `README.md`. Active as D4 (no new packages). Owner: Person C.
 
-5. **Incomplete transaction lifecycle (no cancel / return path).**
+5. **Incomplete transaction lifecycle (no cancel / return path) — CLOSED for cancel as D7 (2026-12-29).**
    Evidence: `transaction_records.status` lists `cancelled` but no route uses it; `CampusLoop_Project_Review.docx` §4 states "No chat, ratings or cancel option yet"; siblings 2 (return/overdue/fines), 4 (QR handover + 7-day loan return), and 5 (orders/requests) model a fuller lifecycle.
-   Required: add a guarded cancel/withdraw action for `interested` records in `app/transactions/service.py` and `routes.py` with `tests/check_flow.py` cases, and document the allowed status transitions. Active as D7. Owner: Person C.
+   Status: D7 added a guarded cancel/withdraw action for `interested` records (owner or recipient) with CSRF, participant checks, and listing re-availability. A rent return/damage path remains future scope. Owner: Person C.
 
 6. **No presentation/demo evidence artifacts (screenshot, video, viva sheet) — CLOSED 2026-12-27.**
    Evidence: SH110 brief asks for "demo experiment, Model, Explanatory video"; `campusloop - 3` ships `assets/campusloop-screenshot.png` + `JUDGES_GUIDE.md`, `CDD_Project - 4` ships a Figma mockup and UX spec, `Campusloop - 6` ships eval/red-team/reflection docs; our `Report/` has text and a logo only.

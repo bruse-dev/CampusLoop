@@ -6,7 +6,7 @@ from flask import flash, redirect, request
 
 from app.auth.service import get_current_user
 from app.transactions.cards import build_record_boxes
-from app.transactions.service import (confirm_completion, express_interest,
+from app.transactions.service import (cancel_interest, confirm_completion, express_interest,
                                       get_my_records, mark_handed_over)
 from app.web.render import is_valid_csrf, is_valid_id, noindex_response, render
 
@@ -71,6 +71,22 @@ def register_routes(app):
             flash('Invalid request. Please try again.')
             return redirect('/my-records')
         error = confirm_completion(record_id, user)
+        if error != '':
+            flash(error)
+        return redirect('/my-records')
+
+    @app.post('/records/<int:record_id>/cancel')
+    def cancel_action(record_id):
+        user = get_current_user()
+        if user is None:
+            return redirect('/login')
+        if not is_valid_id(record_id):
+            flash('Invalid record.')
+            return redirect('/my-records')
+        if not is_valid_csrf(request.form):
+            flash('Invalid request. Please try again.')
+            return redirect('/my-records')
+        error = cancel_interest(record_id, user)
         if error != '':
             flash(error)
         return redirect('/my-records')

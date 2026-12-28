@@ -152,6 +152,7 @@ def main():
     check_date_rules()
     check_signup_rules()
     check_persistence()
+    check_cancel_rules()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -299,6 +300,31 @@ def check_date_rules():
     check(rent_dates_are_accepted(client, '2027-02-29T09:00', '2027-03-01T09:00') is False, 'z21. 29 February 2027 is not a real date')
     check(rent_dates_are_accepted(client, '2100-02-29T09:00', '2100-03-01T09:00') is False, 'z22. 29 February 2100 is not a real date')
     check(rent_dates_are_accepted(client, '2026-04-31T09:00', '2026-05-01T09:00') is False, 'z23. 31 April is not a real date')
+
+
+def check_cancel_rules():
+    run_seed()
+    recipient = make_buy_record(1, 1)
+    owner = sign_in_new_client(2)
+    outsider = sign_in_new_client(4)
+    owner_record = get_records_for_owner(2)[0]
+    record_id = str(owner_record['id'])
+    owner_token = get_csrf_token(owner, '/my-records')
+    outsider.post('/records/' + record_id + '/cancel', data={'csrf_token': get_csrf_token(outsider, '/my-records')})
+    check('You are not part of this record.' in body_of(outsider, '/my-records'), 'z31. only a participant can cancel')
+    owner.post('/records/' + record_id + '/cancel', data={})
+    check(get_records_for_owner(2)[0]['status'] == 'interested', 'z32. cancel needs a CSRF token')
+    recipient.post('/records/' + record_id + '/cancel', data={'csrf_token': get_csrf_token(recipient, '/my-records')})
+    cancelled = get_records_for_owner(2)[0]
+    check(cancelled['status'] == 'cancelled', 'z33. recipient can cancel an interested record')
+    detail = body_of(owner, '/listings/1')
+    check('badge-status">Available<' in detail, 'z34. cancelled request makes the listing available again')
+    again = make_buy_record(4, 1)
+    check('Scientific calculator' in body_of(again, '/my-records'), 'z35. another user can request after cancellation')
+    new_record = get_records_for_owner(2)[0]
+    owner.post('/records/' + str(new_record['id']) + '/handed-over', data={'csrf_token': owner_token})
+    owner.post('/records/' + str(new_record['id']) + '/cancel', data={'csrf_token': get_csrf_token(owner, '/my-records')})
+    check('Only an interested record can be cancelled.' in body_of(owner, '/my-records'), 'z36. handed-over record cannot be cancelled')
 
 
 def check_signup_rules():

@@ -99,6 +99,7 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `GET /my-records` — (C)
 - `POST /records/<id>/handed-over` — (C)
 - `POST /records/<id>/confirm` — (C)
+- `POST /records/<id>/cancel` — (C)
 - `GET /robots.txt` — crawler rules (B, `app/web/routes.py`)
 - `GET /sitemap.xml` — public URL list (B, `app/web/routes.py`)
 - Unknown routes — styled `not_found` page with HTTP 404 (B, `app/web/routes.py`)
@@ -112,13 +113,13 @@ Standalone checkers run as `python tests/_doc_check.py` and `python tests/_phase
 - `app/users/repository.py`: `get_all_users_for_college(college_id)`, `get_user_by_id(user_id)`, `get_user_by_email(email)`, `insert_user(name, email, college_id, password_hash)`
 - `app/listings/service.py`: `get_listing(listing_id)`, `check_listing_form(form)`, `create_listing(form, owner)`
 - `app/listings/cards.py`: `build_listing_cards(listings)`, `build_price_text(listing)`, `build_mode_options(selected)`, `format_datetime(text)`, `get_icon_for_category(category)`
-- `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `get_my_records(user_id)`
+- `app/transactions/service.py`: `express_interest(listing_id, recipient, form)`, `mark_handed_over(record_id, user)`, `confirm_completion(record_id, user)`, `cancel_interest(record_id, user)`, `get_my_records(user_id)`
 - `app/web/render.py`: `render(page_name, **tokens)`, `noindex_response(response)`
 
 ## Statuses
 
 - **Listing:** `available`, `reserved`, `completed`
-- **Record:** `interested`, `handed_over`, `completed` (`cancelled` exists in the table but is not built.)
+- **Record:** `interested`, `handed_over`, `completed`, `cancelled` (`interested` may become `handed_over` or `cancelled`; `handed_over` becomes `completed` when both sides confirm; `cancelled` and `completed` are final)
 
 ## Pages in `app/web/pages` and their `{{tokens}}`
 
