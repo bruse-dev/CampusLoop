@@ -272,7 +272,7 @@ Steady checkpoints for the pending issues above, starting from the `before-clean
 - **C12 — Add robots.txt and sitemap.xml:** issue 12 (`app/web/routes.py`, `AGENTS.md`, `EXPLAIN.md`).
 - **C13 — Add noindex on private pages and listing microdata:** issues 4 and 13 (`app/web/render.py`, private pages, listing detail/cards, `AGENTS.md`, `TO-DO-LIST.md`); microdata uses plain HTML only because the fixed stack forbids JavaScript.
 
-## Active queue — deployable website on Render (2026-12-27)
+## Active queue — deployable website on Render (2026-12-27) — COMPLETE (D0–D13, 2026-12-29)
 
 Current goal: turn the finished single-college physics mini project into a deployed website on **Render**. `AGENTS.md` has been overhauled for this phase: beginner-only restrictions (Flask-only, no classes, no JS, no try/except) are revoked; env-based config, Gunicorn `app:app`, CSRF/escape/parameterised SQL and `GET /health` are now the rules. The SH110 physics deliverables and `Report/` are finished history, so S1 #1 below is closed and no longer in the queue.
 
@@ -280,10 +280,10 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 
 ### P0 — Deployability (selected first workstream)
 
-- **D1 — Environment-based config and secure session cookies (Person A):** `app/config.py` reads `SECRET_KEY`, `DATABASE_PATH` and `SESSION_COOKIE_SECURE` from environment variables with safe local defaults and fails loudly when `SECRET_KEY` is unset in production; `app/__init__.py` applies `SESSION_COOKIE_HTTPONLY=True`, `SESSION_COOKIE_SAMESITE='Lax'` and the secure flag; `.gitignore` ignores `.env`. Covers the config half of S3 #11.
-- **D2 — Health endpoint (Person C, `app/web/routes.py`):** `GET /health` returns a small plain-text or JSON status with no secrets or user data; update `AGENTS.md` (which already lists `/health` as planned) and add a check in `tests/check_flow.py`.
-- **D3 — Render blueprint and Gunicorn entry (Person C):** `render.yaml` with the `web` service, `gunicorn app:app` start command, env vars and a persistent disk for `data/campusloop.db`; pin Flask and Gunicorn in `requirements.txt`; keep `app:app` as the WSGI entry point.
-- **D4 — CI checks workflow (Person C):** `.github/workflows/checks.yml` running `python -m tests.check_flow`, `python tests/_doc_check.py` and `python tests/_phase_check.py 7` on push/PR; document it in `README.md`. Addresses S2 #4.
+- **D1 — Environment-based config and secure session cookies (Person A) — DONE 2026-12-27 (`5659dfb`):** `app/config.py` reads `SECRET_KEY`, `DATABASE_PATH` and `SESSION_COOKIE_SECURE` from environment variables with safe local defaults and fails loudly when `SECRET_KEY` is unset in production; `app/__init__.py` applies `SESSION_COOKIE_HTTPONLY=True`, `SESSION_COOKIE_SAMESITE='Lax'` and the secure flag; `.gitignore` ignores `.env`. Covers the config half of S3 #11.
+- **D2 — Health endpoint (Person C, `app/web/routes.py`) — DONE 2026-12-27 (`867294a`):** `GET /health` returns a small plain-text or JSON status with no secrets or user data; update `AGENTS.md` (which already lists `/health` as planned) and add a check in `tests/check_flow.py`.
+- **D3 — Render blueprint and Gunicorn entry (Person C) — DONE 2026-12-27 (`05615f1`):** `render.yaml` with the `web` service, `gunicorn app:app` start command, env vars and a persistent disk for `data/campusloop.db`; pin Flask and Gunicorn in `requirements.txt`; keep `app:app` as the WSGI entry point.
+- **D4 — CI checks workflow (Person C) — DONE 2026-12-27 (`a7750ec`):** `.github/workflows/checks.yml` running `python -m tests.check_flow`, `python tests/_doc_check.py` and `python tests/_phase_check.py 7` on push/PR; document it in `README.md`. Addresses S2 #4.
 
 ### P1 — Security (before opening public sign-up)
 
@@ -299,9 +299,9 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 
 ### P3 — Documentation and history
 
-- **D11 — Deployment docs (Person A):** `README.md`, `docs/CODE_MAP.md` and `docs/EXPLAIN.md` describe env vars, Gunicorn start, seed/reset, `/health` and known limits. Completes S3 #11.
-- **D12 — Stale code-flow deliverables (Person B, outside `Project/`):** S2 #3; label as historical snapshots of `before-cleanup` rather than rewrite, since the physics mini project is finished.
-- **D13 — Closed / no action:** S1 #1 (physics mini project done), S2 #6 (presentation/demo evidence finished), S4 #12 and S4 #13 (no REST API, AI/chat/dealer-pool parity intentionally out of scope unless requested).
+- **D11 — Deployment docs (Person A) — DONE 2026-12-29:** `README.md`, `docs/CODE_MAP.md` and `docs/EXPLAIN.md` now describe all env vars (`SECRET_KEY`, `DATABASE_PATH`, `UPLOAD_FOLDER`, `SESSION_COOKIE_SECURE`, `RENDER`/`FLASK_ENV`, `PORT`), the Gunicorn `app:app` start command on `$PORT`, manual seed/reset behavior vs startup `create_tables()`, `/health` (`200 ok` plain text), Render Blueprint/disk steps and known limits (single SQLite disk, demo college signup, demo passwords/no reset flow, no payments/chat/moderation, no auto-migrations, local-disk photos). Completes S3 #11.
+- **D12 — Stale code-flow deliverables (Person B, outside `Project/`) — DONE 2026-12-29:** labeled all four `Understanding_code_flow/deliverable_1..4` HTML entry points with a visible "HISTORICAL SNAPSHOT (`before-cleanup`)" banner, added `Understanding_code_flow/README.md` explaining that they describe pre-cleanup code (profile picker, old modules/CSS) kept for the finished physics mini project, and added top notes to each deliverable's `README.md`/`PLAN.md`. Code/data files were not rewritten. Addresses S2 #3.
+- **D13 — Closed / no action — CONFIRMED 2026-12-29:** S1 #1 (physics mini project done), S2 #6 (presentation/demo evidence finished), S4 #12 and S4 #13 (no REST API, AI/chat/dealer-pool parity intentionally out of scope unless requested) stay closed; no files changed for D13 itself.
 
 ### Checkpoints completed so far
 
@@ -316,6 +316,8 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D8 — Discover category/mode filters (2026-12-29):** `/discover` filters by search, category and sell/rent mode.
 - **D9 — Safety note and optional interest message (2026-12-29):** public-meetup safety notes on detail/interest form and a stored, escaped optional message on interest records.
 - **D10 — Optional listing photos (2026-12-29):** validated image uploads on new listings, stored on the persistent upload folder and served only to signed-in users.
+- **D11 — Deployment docs (2026-12-29):** README, code map and explainer cover env vars, Gunicorn, seed/reset, `/health` and known limits.
+- **D12 — Code-flow snapshots labeled (2026-12-29):** external `Understanding_code_flow` deliverables marked historical `before-cleanup` snapshots.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -333,13 +335,13 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
 
 ### S2 — High
 
-3. **Four code-flow deliverables describe pre-cleanup code — active as D12.**
-   Evidence: `Understanding_code_flow/deliverable_1_visual_guide/campusloop_flow_atlas.html`, `deliverable_2_flask_explainer/explain_data.py`, and `deliverable_3_runtime_visualizer/visualizer_data.js` still reference `AuthProvider`, `ProfilePickerAuth`, `other_college_section`, `get_other_college_listings`, four CSS files, and `app/seed/colleges.py` — all deleted in cleanup phases 1–7.
-   Required: label them explicitly as historical snapshots of `before-cleanup` rather than rewrite finished physics deliverables. Owner: Person B; outside `Project/`.
+3. **Four code-flow deliverables describe pre-cleanup code — CLOSED as D12 (2026-12-29).**
+   Evidence: `Understanding_code_flow` deliverables 1–4 still reference `AuthProvider`, `ProfilePickerAuth`, `other_college_section`, `get_other_college_listings`, four CSS files, and `app/seed/colleges.py` — all deleted in cleanup phases 1–7.
+   Status: D12 labeled all four deliverables explicitly as historical snapshots of `before-cleanup` (HTML banners + top-level README + per-deliverable README/PLAN notes) rather than rewriting finished physics deliverables. Owner: Person B; outside `Project/`.
 
-4. **No CI or independent test suite beyond the single flow script.**
-   Evidence: `campusloop - 2`, `CDD_Project - 4`, `campusloop - 5`, and `Campusloop - 6` all have pytest suites, and 2, 4, 5 have GitHub Actions workflows; our repo has `tests/check_flow.py`, `tests/_doc_check.py`, `tests/_phase_check.py` but no workflow.
-   Required: add a GitHub Actions workflow that runs `python -m tests.check_flow` and `python tests/_doc_check.py` on push/PR, and document it in `README.md`. Active as D4 (no new packages). Owner: Person C.
+4. **No CI or independent test suite beyond the single flow script — CLOSED as D4 (2026-12-27).**
+   Evidence: `campusloop - 2`, `CDD_Project - 4`, `campusloop - 5`, and `Campusloop - 6` all have pytest suites, and 2, 4, 5 have GitHub Actions workflows; our repo previously had no workflow.
+   Status: D4 added `.github/workflows/checks.yml` running `python -m tests.check_flow`, `python tests/_doc_check.py` and `python tests/_phase_check.py 7` on push/PR, documented in `README.md` (no new packages). Owner: Person C.
 
 5. **Incomplete transaction lifecycle (no cancel / return path) — CLOSED for cancel as D7 (2026-12-29).**
    Evidence: `transaction_records.status` lists `cancelled` but no route uses it; `CampusLoop_Project_Review.docx` §4 states "No chat, ratings or cancel option yet"; siblings 2 (return/overdue/fines), 4 (QR handover + 7-day loan return), and 5 (orders/requests) model a fuller lifecycle.
@@ -367,9 +369,9 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
     Evidence: `campusloop - 5` has product-linked chat, `CAMPUSLOOP - 3` drafts buyer messages; previously the interest form recorded quantity and rent dates only.
     Status: D9 added a single optional plain-text `message` field (max 300 chars) on `interest_form`, stored on `transaction_records.message` and escaped on display in `my_records`. Chat stays out of scope. Owners: C + A + B.
 
-11. **Deployment / operational readiness undocumented — active as D1-D4 and D11.**
+11. **Deployment / operational readiness undocumented — CLOSED 2026-12-29 (D1-D4, D11).**
     Evidence: `campusloop - 5` has `render.yaml`, `/health`, and Gunicorn; `CDD_Project - 4` has Docker Compose, healthchecks and monitoring; our `README.md` covers local run in three commands only.
-    Required: env-based config and secure cookie flags (D1), `GET /health` (D2), Render blueprint + Gunicorn (D3), CI workflow (D4), and deployment docs in `README.md` (D11). `/health` is already listed as planned in `AGENTS.md`; no waiver needed.
+    Status: env-based config and secure cookie flags (D1), `GET /health` (D2), Render blueprint + Gunicorn (D3), CI workflow (D4), and deployment docs in `README.md` (D11) are all complete.
 
 ### S4 — Low / out of scope under current rules
 

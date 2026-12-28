@@ -115,9 +115,9 @@ reads/writes: None.
 breaks if removed: `app.seed` imports may fail.
 
 app/seed/run_seed.py
-purpose: Rebuilds the demo database and fills it with demo colleges, users, and listings.
+purpose: Manually resets and rebuilds the demo database with demo colleges, users (password `campus123`), and listings; never runs automatically at app startup.
 called by: The developer with `python -m app.seed.run_seed` and by `tests/check_flow.py`.
-reads/writes: Deletes `data/campusloop.db`; writes the `colleges`, `users`, and `listings` tables.
+reads/writes: Deletes the SQLite file at `DATABASE_PATH` (default `data/campusloop.db`) and writes the `colleges`, `users`, and `listings` tables.
 breaks if removed: The demo database cannot be reset.
 
 app/web/__init__.py
@@ -133,7 +133,7 @@ reads/writes: Reads HTML files, session, flash messages, and the current user.
 breaks if removed: No page can render.
 
 app/web/routes.py
-purpose: Registers the home route, `/health`, `/robots.txt` (disallows `/uploads/`), `/sitemap.xml`, the styled global 404 handler, and the 413 too-large handler.
+purpose: Registers the home route, `/health` (plain-text `ok` for Render health checks), `/robots.txt` (disallows `/uploads/`), `/sitemap.xml`, the styled global 404 handler, and the 413 too-large handler.
 called by: `app/__init__.py`.
 reads/writes: Reads the home and not_found pages through `render()` and builds the health, plain text, XML crawler and error responses.
 breaks if removed: `GET /`, `/health`, crawler files, and styled error pages stop working.

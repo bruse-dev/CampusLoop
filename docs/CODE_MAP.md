@@ -7,15 +7,15 @@
 - `app/users/repository.py`: Reads users by id or email and inserts new accounts.
 - `app/listings/`: Listing SQL, validation, creation (with optional validated photo uploads served from `/uploads/<filename>`), card/display helpers, and listing routes.
 - `app/transactions/`: Interest records (with optional message), guarded status updates including cancel, display helpers, and transaction routes.
-- `app/web/`: Page rendering, shared CSRF/numeric helpers, current-user header state with logout form, `/`, `/health`, crawler files, and the 404 handler.
+- `app/web/`: Page rendering, shared CSRF/numeric helpers, current-user header state with logout form, `/`, `/health` (plain-text `ok`), crawler files, and the 404/413 handlers.
 - `app/web/pages/`: Plain HTML pages and fragments with `{{tokens}}` only.
 - `app/static/css/`: One hand-written stylesheet (`style.css`) for base, layout, card and form styles.
-- `app/seed/`: Rebuilds the database with three colleges, five users, and six listings.
+- `app/seed/`: Manual reset script (`python -m app.seed.run_seed`) that deletes the SQLite file and rebuilds three colleges, five users (password `campus123`), and six listings. Never run on startup.
 - `docs/`: Project rules, history, code map, file explainer, and the to-do list.
 - `tests/`: End-to-end flow check, documentation check, cleanup phase check, and page token viewer.
-- `render.yaml`: Render Blueprint for the Gunicorn web service, environment variables, health check and persistent disk.
+- `render.yaml`: Render Blueprint for the Gunicorn `app:app` service (`--bind 0.0.0.0:$PORT`), environment variables, `/health` check and the 1 GB persistent disk at `/data` for the database and uploads.
 - `.github/workflows/checks.yml`: CI workflow running the flow, doc and cleanup checks on push and pull request.
 - `requirements.txt`: Pinned runtime dependencies (Flask and Gunicorn).
-- `data/`: Local SQLite database files (`campusloop.db` and `warmup.db`).
+- `data/`: Local SQLite database files (`campusloop.db`, `warmup.db`) and gitignored local uploaded photos (`data/uploads/`).
 - `tests/check_flow.py`: End-to-end password sign-in, listing, filter, interest/message, handover/confirm/cancel flow and negative/security checks.
 - `tests/show_page.py`: Prints a rendered page to inspect its remaining tokens.
