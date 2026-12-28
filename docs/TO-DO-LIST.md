@@ -294,7 +294,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 
 - **D7 — Cancel/withdraw path for `interested` records (Person C) — DONE 2026-12-29:** added `POST /records/<id>/cancel` with CSRF and participant checks; interested records can be cancelled by owner or recipient, cancellation makes the reserved listing available again, handed-over/completed records cannot be cancelled; updated transactions service/repo/cards/routes, `AGENTS.md`, docs and `tests/check_flow.py` (z31-z36). Addresses S2 #5.
 - **D8 — Category and sell/rent filters on `/discover` (A + B) — DONE 2026-12-29:** `GET /discover` now accepts `category` and `mode` query params alongside `search`; added visible SQL filter variants in `app/listings/repository.py`, option builders in `app/listings/cards.py`, native `select` fields in `app/web/pages/discover.html`, updated `AGENTS.md`, docs and `tests/check_flow.py` (z37-z42). Addresses S3 #7.
-- **D9 — Campus-safety note and optional interest message (A + B + C):** S3 #9 and S3 #10.
+- **D9 — Campus-safety note and optional interest message (A + B + C) — DONE 2026-12-29:** added public-meetup / no-payment-in-app safety notes to `listing_detail.html` and `interest_form.html`; added an optional plain-text `message` field (max 300 chars) on interest, stored on `transaction_records.message` via `?` SQL parameters and escaped on `my_records`. Updated `app/db.py`, transactions service/repo/cards, pages, docs and `tests/check_flow.py` (z43-z47). Note: local DBs created before D9 need a reseed (`python -m app.seed.run_seed`) to add the `message` column. Addresses S3 #9 and S3 #10 (no chat, ratings or verification added).
 - **D10 — Optional listing photos with upload validation (A + B):** S3 #8; allowed under the new rules, needs an upload route, size/type validation and an env-configured upload folder.
 
 ### P3 — Documentation and history
@@ -314,6 +314,7 @@ Each checkpoint: add a dated `docs/AI_LOG.md` entry, run `python -m tests.check_
 - **D6 — Seed and persistence separation (2026-12-28):** startup creates tables without wiping data; seed remains a manual reset command.
 - **D7 — Cancel/withdraw path (2026-12-29):** interested records can be cancelled safely and the listing becomes available again.
 - **D8 — Discover category/mode filters (2026-12-29):** `/discover` filters by search, category and sell/rent mode.
+- **D9 — Safety note and optional interest message (2026-12-29):** public-meetup safety notes on detail/interest form and a stored, escaped optional message on interest records.
 
 ## Cross-project comparison — original severity order (2026-12-27, revised 2026-12-27)
 
@@ -357,13 +358,13 @@ Sources: the seven sibling folders in `Same-Project-By-Others` (summarised in `P
    Evidence: `CAMPUSLOOP - 3` (photo feedback), `campusloop - 5` (uploads), `campusloop - 7` (image cards); our cards use a category icon only (`campusloop-plan.md` §15).
    Required: add optional local image upload with size/type validation, a static route and an env-configured upload folder. Now allowed under the overhauled `AGENTS.md`; no waiver needed. Owners: A + B.
 
-9. **No campus-safety / trust cues for meetups and handover.**
-   Evidence: `CAMPUSLOOP - 3` gives campus safety reminders and discourages sharing private information; `campusloop - 5` has seller verification and trust levels; `CDD_Project - 4` has TrustLend and trust metrics. Our detail page shows only pickup area.
-   Required: add a short public-meetup / no-payment-in-app safety note on listing detail and interest form (D9, Person B); keep ratings, admin moderation and verification in future scope unless the human approves a scope change.
+9. **No campus-safety / trust cues for meetups and handover — CLOSED for safety notes as D9 (2026-12-29).**
+   Evidence: `CAMPUSLOOP - 3` gives campus safety reminders and discourages sharing private information; `campusloop - 5` has seller verification and trust levels; `CDD_Project - 4` has TrustLend and trust metrics.
+   Status: D9 added public-meetup / no-payment-in-app safety notes on listing detail and interest form. Ratings, admin moderation and verification stay in future scope unless approved.
 
-10. **No buyer-seller contact or note on interest.**
-    Evidence: `campusloop - 5` has product-linked chat, `CAMPUSLOOP - 3` drafts buyer messages; our interest form records quantity and rent dates only, and `campusloop-plan.md` §15 excludes messaging.
-    Required: keep chat out of scope, or add a single optional plain-text "message" field on `interest_form` stored with the record and escaped on display in `my_records` (D9). Owners: C + A + B.
+10. **No buyer-seller contact or note on interest — CLOSED as D9 (2026-12-29).**
+    Evidence: `campusloop - 5` has product-linked chat, `CAMPUSLOOP - 3` drafts buyer messages; previously the interest form recorded quantity and rent dates only.
+    Status: D9 added a single optional plain-text `message` field (max 300 chars) on `interest_form`, stored on `transaction_records.message` and escaped on display in `my_records`. Chat stays out of scope. Owners: C + A + B.
 
 11. **Deployment / operational readiness undocumented — active as D1-D4 and D11.**
     Evidence: `campusloop - 5` has `render.yaml`, `/health`, and Gunicorn; `CDD_Project - 4` has Docker Compose, healthchecks and monitoring; our `README.md` covers local run in three commands only.

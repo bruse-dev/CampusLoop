@@ -6,7 +6,7 @@
 - `app/auth/`: Password authentication, registration, signed-session helpers, and the `/login` / `/signup` / `/logout` routes.
 - `app/users/repository.py`: Reads users by id or email and inserts new accounts.
 - `app/listings/`: Listing SQL, validation, creation, card/display helpers, and listing routes.
-- `app/transactions/`: Interest records, guarded status updates, display helpers, and transaction routes.
+- `app/transactions/`: Interest records (with optional message), guarded status updates including cancel, display helpers, and transaction routes.
 - `app/web/`: Page rendering, shared CSRF/numeric helpers, current-user header state with logout form, `/`, `/health`, crawler files, and the 404 handler.
 - `app/web/pages/`: Plain HTML pages and fragments with `{{tokens}}` only.
 - `app/static/css/`: One hand-written stylesheet (`style.css`) for base, layout, card and form styles.
@@ -17,5 +17,5 @@
 - `.github/workflows/checks.yml`: CI workflow running the flow, doc and cleanup checks on push and pull request.
 - `requirements.txt`: Pinned runtime dependencies (Flask and Gunicorn).
 - `data/`: Local SQLite database files (`campusloop.db` and `warmup.db`).
-- `tests/check_flow.py`: End-to-end profile-picker flow and negative/security checks.
+- `tests/check_flow.py`: End-to-end password sign-in, listing, filter, interest/message, handover/confirm/cancel flow and negative/security checks.
 - `tests/show_page.py`: Prints a rendered page to inspect its remaining tokens.

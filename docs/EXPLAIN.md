@@ -13,7 +13,7 @@ reads/writes: Reads `SECRET_KEY`, `DATABASE_PATH`, `SESSION_COOKIE_SECURE`, `REN
 breaks if removed: Startup, database access, auth, and seeding lose their settings.
 
 app/db.py
-purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables without wiping data.
+purpose: Opens SQLite connections with foreign keys and a busy timeout, and creates the four tables without wiping data (including optional interest `message` on `transaction_records`).
 called by: `app/__init__.py` at startup, all repositories, and `app/seed/run_seed.py`.
 reads/writes: Reads `DATABASE_PATH`; creates the data folder if needed; reads and writes the `colleges`, `users`, `listings`, and `transaction_records` tables.
 breaks if removed: All database reads and writes fail.
@@ -85,19 +85,19 @@ reads/writes: None.
 breaks if removed: `app.transactions` imports may fail.
 
 app/transactions/repository.py
-purpose: Runs SQL on `transaction_records` and calls listing service helpers for guarded status changes, including cancellation.
+purpose: Runs SQL on `transaction_records` (including optional interest `message`) and calls listing service helpers for guarded status changes, including cancellation.
 called by: `app/transactions/service.py`.
 reads/writes: Reads and writes `transaction_records`; makes cancelled reservations available again; delegates listing writes through `app/listings/service.py`.
 breaks if removed: Interest, cancel, handover, and completion cannot be stored.
 
 app/transactions/service.py
-purpose: Applies interest rules, hourly rent pricing, record display enrichment, cancel, and completion rules.
+purpose: Applies interest rules (quantity, rent window, optional message length up to 300 characters), hourly rent pricing, record display enrichment, cancel, and completion rules.
 called by: `app/transactions/routes.py`.
 reads/writes: Reads listings and users through owning-module APIs; writes records through the transactions repository.
 breaks if removed: Interest, rent calculation, record pages, cancel, handover, and confirmation fail.
 
 app/transactions/cards.py
-purpose: Builds record box HTML and the handover/confirm/cancel action buttons.
+purpose: Builds record box HTML (with escaped optional interest message) and the handover/confirm/cancel action buttons.
 called by: `app/transactions/routes.py`.
 reads/writes: Reads record dictionaries; writes escaped HTML strings.
 breaks if removed: My records loses details and action buttons.
@@ -169,13 +169,13 @@ reads/writes: None.
 breaks if removed: Discover cannot display listings.
 
 app/web/pages/listing_detail.html
-purpose: Shows one listing's details and the interest section.
+purpose: Shows one listing's details, the public-meetup/no-payment safety note, and the interest section.
 called by: The listing detail route.
 reads/writes: None.
 breaks if removed: Listing detail cannot display.
 
 app/web/pages/interest_form.html
-purpose: Provides the rent/buy interest form fragment.
+purpose: Provides the rent/buy interest form fragment with a safety note and optional message field.
 called by: `build_interest_section()` in `app/listings/routes.py`.
 reads/writes: None.
 breaks if removed: Users cannot submit interest.

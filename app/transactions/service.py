@@ -31,6 +31,7 @@ def read_interest_form(form):
         values['quantity'] = '1'
     values['rent_start'] = form.get('rent_start', '')
     values['rent_end'] = form.get('rent_end', '')
+    values['message'] = form.get('message', '').strip()
     return values
 
 
@@ -38,6 +39,8 @@ def check_interest_request(listing, values):
     quantity_text = values['quantity']
     if not is_valid_amount(quantity_text) or int(quantity_text) < 1:
         return 'Quantity must be a whole number of at least 1.'
+    if len(values['message']) > 300:
+        return 'Message must be 300 characters or fewer.'
     if listing['mode'] != 'rent':
         return ''
     rent_start = values['rent_start']
@@ -77,7 +80,7 @@ def express_interest(listing_id, recipient, form):
         rent_end = values['rent_end']
         deposit = listing['deposit_amount_recorded']
     created_at = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
-    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], record_type, int(values['quantity']), agreed_price, rent_start, rent_end, deposit, created_at)
+    new_id = insert_record_and_reserve_listing(listing_id, listing['owner_id'], recipient['id'], record_type, int(values['quantity']), agreed_price, rent_start, rent_end, deposit, created_at, values['message'])
     if new_id == 0:
         return 'This item is not available.'
     return ''

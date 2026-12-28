@@ -154,6 +154,7 @@ def main():
     check_persistence()
     check_cancel_rules()
     check_discover_filters()
+    check_interest_message_rules()
     check_stylesheets_load()
 
     print('ALL CHECKS PASSED')
@@ -384,6 +385,26 @@ def check_discover_filters():
     check('No listings match your filters' in search_filter, 'z41. discover search and mode filter narrow results')
     selected_page = body_of(client, '/discover?category=Electronics&mode=rent')
     check('value="Electronics" selected' in selected_page and 'value="rent" selected' in selected_page, 'z42. discover filter selects keep the chosen values')
+
+
+def check_interest_message_rules():
+    run_seed()
+    buyer = sign_in_new_client(1)
+    owner = sign_in_new_client(5)
+    detail = body_of(buyer, '/listings/4')
+    check('Safety note:' in detail and 'name="message"' in detail, 'z43. listing detail and interest form show the safety note and optional message field')
+    token = get_csrf_token(buyer, '/listings/4')
+    message = '<script>alert(1)</script> Meet after 5 pm'
+    buyer.post('/listings/4/interested', data={'csrf_token': token, 'quantity': '1', 'message': message})
+    recipient_records = body_of(buyer, '/my-records')
+    owner_records = body_of(owner, '/my-records')
+    check('&lt;script&gt;alert(1)&lt;/script&gt; Meet after 5 pm' in recipient_records and '<script>alert(1)</script>' not in owner_records, 'z44. interest message is stored and escaped on My records')
+    check('Message:' in owner_records, 'z45. owner sees the optional interest message')
+    second = sign_in_new_client(4)
+    long_token = get_csrf_token(second, '/listings/6')
+    second.post('/listings/6/interested', data={'csrf_token': long_token, 'quantity': '1', 'message': 'x' * 301})
+    check('Message must be 300 characters or fewer.' in body_of(second, '/listings/6'), 'z46. overly long interest message is rejected')
+    check('badge-status">Available<' in body_of(second, '/listings/6'), 'z47. rejected long message does not reserve the listing')
 
 
 def check_stylesheets_load():

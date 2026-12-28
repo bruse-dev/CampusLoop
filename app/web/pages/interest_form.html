@@ -1,6 +1,8 @@
+<p>Safety note: Meet in a public campus place, check the item before paying in person, and never share OTPs or passwords. CampusLoop takes no payment in the app.</p>
 <form method="post" action="/listings/{{listing_id}}/interested">
   {{csrf_input}}
   <div class="form-row"><label for="quantity">Quantity</label><input type="number" id="quantity" name="quantity" min="1" value="1" required></div>
   {{rent_fields}}
+  <div class="form-row"><label for="message">Message to the owner (optional)</label><textarea id="message" name="message" maxlength="300" rows="3" placeholder="For example: I can meet at the library gate after 5 pm"></textarea></div>
   <button class="button" type="submit">I'm interested</button>
 </form>

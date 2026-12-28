@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS transaction_records (
     rent_end TEXT NOT NULL DEFAULT '',
     deposit_amount_recorded INTEGER NOT NULL DEFAULT 0,
     quantity INTEGER NOT NULL DEFAULT 1,
+    message TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'interested',
     owner_confirmed_at TEXT NOT NULL DEFAULT '',
     recipient_confirmed_at TEXT NOT NULL DEFAULT '',

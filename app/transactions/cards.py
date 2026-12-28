@@ -70,6 +70,8 @@ def build_record_boxes(records, viewer_id):
         html = html + '<p>Type: ' + format_record_type(record['type']) + ' · Quantity: ' + escape(str(record['quantity'])) + ' · Price: ₹' + str(record['agreed_price']) + ' · Status: ' + format_record_status(record['status']) + '</p> '
         html = html + '<p>Owner: ' + escape(record['owner_name']) + ' (' + escape(record['owner_email']) + ') · Recipient: ' + escape(record['recipient_name']) + ' (' + escape(record['recipient_email']) + ')</p>'
         html = html + rent_line
+        if record['message'] != '':
+            html = html + '<p>Message: ' + escape(record['message']) + '</p>'
         html = html + '<p>Owner confirmed: ' + owner_confirmed + ' · Recipient confirmed: ' + recipient_confirmed + '</p>'
         html = html + build_action_buttons(record, viewer_id)
         html = html + '</div>'
